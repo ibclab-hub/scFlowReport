@@ -4,9 +4,9 @@
 
 `scFlowReport` accepts a previously processed scRNA-seq Seurat object and runs comparative downstream analyses for one configured `group1 vs group2` comparison at a time.
 
-This MVP is intentionally strict so the workflow stays reproducible and easier to validate.
+The workflow is intentionally strict so the workflow stays reproducible and easier to validate.
 
-## Current MVP assumptions
+## Scope assumptions
 
 - input object must be a Seurat object saved as `.rds`
 - the object must contain an `RNA` assay
@@ -14,7 +14,7 @@ This MVP is intentionally strict so the workflow stays reproducible and easier t
 - clustering has already been completed upstream
 - cell-type annotation has already been completed upstream
 - the workflow runs one comparison at a time
-- the MVP is human-focused
+- the current implementation supports human data
 
 ## Path resolution
 
@@ -129,7 +129,7 @@ The values must exist in `group_col`.
 ### `group_col`
 
 - should encode the top-level comparison of interest
-- current MVP assumes exactly two user-selected groups per run
+- the current implementation assumes exactly two user-selected groups per run
 - support for multiple named comparisons is planned later
 
 ## Analysis behavior under this contract
@@ -159,7 +159,7 @@ The workflow will subset the object by `group1` and `group2` separately, run or 
 
 This should be described as condition-resolved communication profiling, not formal differential communication statistics.
 
-Current MVP expectation:
+Expected behavior:
 
 - LIANA is run separately for `group1` and `group2`
 - cell identities are defined by the configured `celltype_col`
@@ -171,11 +171,11 @@ The workflow will prepare per-cell-type expression matrices from the Seurat obje
 
 Cell-type selection behavior:
 
-- current MVP uses all values present in the configured `celltype_col`
+- the current implementation uses all values present in the configured `celltype_col`
 - if `metadata.celltypes` is provided, only those selected cell types are analyzed
 - downstream module-specific eligibility filters still apply per cell type
 
-Current MVP expectation:
+Expected behavior:
 
 - pySCENIC runs externally in a separate conda environment
 - input is exported from the Seurat object
@@ -184,24 +184,6 @@ Current MVP expectation:
 - genes are filtered by minimum nonzero-cell fraction before export
 - project-local `scenic/input` and `scenic/output` directories are created automatically under `project.output_dir`
 
-## Current vs planned
-
-### Current
-
-- `RNA` assay required
-- human-focused workflow
-- one `group1 vs group2` comparison per run
-- per-cell-type DEG using all cell types present in `celltype_col`, subject to eligibility filters
-- per-cell-type pseudobulk when eligible
-- group-wise LIANA
-- per-cell-type pySCENIC export/import integration
-
-### Planned
-
-- multiple named comparisons in one run
-- broader species support
-- optional module-score workflows
-- additional enrichment databases and downstream modules
 
 ## Public example data note
 

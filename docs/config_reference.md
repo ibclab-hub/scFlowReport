@@ -53,7 +53,7 @@ Common optional top-level sections:
 - required: yes
 - type: string
 - current allowed value: `human`
-- notes: current MVP is human-focused and validation requires `human`
+- notes: current implementation is human-focused and validation requires `human`
 
 ### `project.seed`
 
@@ -82,7 +82,6 @@ Common optional top-level sections:
 - required: yes
 - type: string
 - current allowed value: `RNA`
-- notes: current MVP requires `RNA`
 
 ### `input.umap_reduction`
 
@@ -128,7 +127,7 @@ Common optional top-level sections:
 - required: no
 - type: string or `null`
 - default: `null`
-- current use: reserved metadata field; not required for current MVP
+- current use: reserved metadata field; not required for current implementation
 
 ### `metadata.cluster_col`
 

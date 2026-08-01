@@ -1,0 +1,85 @@
+project:
+  name: ifnb_smoketest
+  output_dir: results/ifnb_smoketest
+  species: human
+  seed: 1234
+
+input:
+  seurat_object: example_ifnb
+  assay: RNA
+  umap_reduction: umap
+
+metadata:
+  celltype_col: seurat_annotations
+  celltypes: null
+  sample_col: orig.ident
+  group_col: stim
+  subject_col: null
+  cluster_col: null
+
+comparison:
+  name: CTRL_vs_STIM
+  group1: CTRL
+  group2: STIM
+
+analysis:
+  run_overview: true
+  run_deg: true
+  run_pseudobulk: true
+  run_deg_enrichment: true
+  run_liana: true
+  run_scenic: true
+  run_report: true
+
+deg:
+  method: findmarkers
+  min_pct: 0.1
+  log2fc_threshold: 0.25
+  adjusted_p_threshold: 0.05
+  heatmap_top_n: 10
+
+pseudobulk:
+  method: edgeR
+  min_cells_per_sample_celltype: 10
+  min_samples_per_group: 3
+  adjusted_p_threshold: 0.05
+  log2fc_threshold: 0.25
+
+eligibility:
+  min_cells_per_group_celltype_deg: 20
+
+enrichment:
+  run_gprofiler: true
+  run_fgsea: true
+  organism: hsapiens
+  # sources: null -> use all available g:Profiler sources
+  min_genes_for_ora: 5
+  min_ranked_genes_for_fgsea: 20
+  fgsea_collection: H
+  fgsea_subcollection: null
+  fgsea_min_size: 15
+  fgsea_max_size: 500
+  fgsea_eps: 1.0e-10
+
+liana:
+  mode: run_per_group
+  min_cells: 10
+  generate_circos: true
+
+scenic:
+  mode: export_then_external_run
+  run_per_celltype: true
+  selected_celltypes: []
+  min_pct_cells_expressed: 0.01
+  diff_auc_threshold: 0.03
+  diff_adjusted_p_threshold: 0.05
+  enrichment_top_n_targets_per_regulon: 200
+  enrichment_importance_quantile: 0.9
+  db_dir: /path/to/SCENIC_databases
+  n_workers: 4
+  subsample_cells: 0
+
+report:
+  title: ifnb smoke test
+  embed_summary_data: true
+  link_full_tables: true

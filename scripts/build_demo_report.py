@@ -50,6 +50,28 @@ def read_kv_text(path: Path) -> dict[str, str]:
     return data
 
 
+def safe_float(value: object, default: float = 0.0) -> float:
+    if value is None:
+        return default
+    if isinstance(value, (int, float)):
+        if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
+            return default
+        return float(value)
+
+    text = str(value).strip()
+    if not text or text.upper() in {"NA", "NAN", "NULL", "NONE", "INF", "-INF"}:
+        return default
+
+    try:
+        parsed = float(text)
+    except (TypeError, ValueError):
+        return default
+
+    if math.isnan(parsed) or math.isinf(parsed):
+        return default
+    return parsed
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Build static report pages and a deployable bundle for a project output directory."
@@ -353,8 +375,8 @@ def get_top_enrichment_rows(
         filtered = [row for row in filtered if row.get("direction") == direction]
     filtered.sort(
         key=lambda row: (
-            float(row.get("adjusted_p_value", "1") or 1),
-            -abs(float(row.get("normalized_enrichment_score", row.get("intersection_size", "0")) or 0)),
+            safe_float(row.get("adjusted_p_value"), default=1.0),
+            -abs(safe_float(row.get("normalized_enrichment_score", row.get("intersection_size")), default=0.0)),
         )
     )
     return filtered[:limit]
@@ -858,6 +880,9 @@ def render_page(
       background: rgba(255, 253, 250, 0.88);
       box-shadow: var(--shadow);
     }}
+    .card-span-2 {{
+      grid-column: span 2;
+    }}
     .card h2, .card h3 {{
       margin: 0 0 10px;
       font-size: 22px;
@@ -1276,6 +1301,9 @@ def render_page(
     @media (max-width: 980px) {{
       .grid.cols-4, .grid.cols-3, .grid.cols-2, .split {{
         grid-template-columns: 1fr;
+      }}
+      .card-span-2 {{
+        grid-column: auto;
       }}
       .topbar {{
         border-radius: 28px;
@@ -1866,10 +1894,14 @@ def render_deg(data: dict[str, object], mode: str) -> str:
 
 def render_pseudobulk(data: dict[str, object], mode: str) -> str:
     cell_types = [row["cell_type"] for row in data["eligibility"]]
+    run_info = data["run_info"]
+    group1_label = run_info.get("group1", "Group 1")
+    group2_label = run_info.get("group2", "Group 2")
     count_summary = data["pb_count_summary"]
     design_summary = data["pb_design_summary"]
     pb_rows = data["pb_rows"]
     pb_fgsea_rows = data["pb_fgsea_rows"]
+    pb_gprofiler_rows = data["pb_gprofiler_rows"]
     options = "".join(f'<option value="{html.escape(cell)}">{html.escape(cell)}</option>' for cell in cell_types)
     panels = []
     for cell_type in cell_types:
@@ -1877,19 +1909,33 @@ def render_pseudobulk(data: dict[str, object], mode: str) -> str:
         panel_design = [row for row in design_summary if row["cell_type"] == cell_type]
         ranked = [row for row in pb_rows if row["cell_type"] == cell_type]
         ranked.sort(key=lambda row: abs(float(row.get("log2FC", "0"))), reverse=True)
+        up_rows = [row for row in ranked if row.get("direction") == "up_in_group1"][:10]
+        down_rows = [row for row in ranked if row.get("direction") == "up_in_group2"][:10]
         volcano = asset_link_or_none(mode, find_figure_relative_path("deg_pseudobulk", "pseudobulk_volcano", cell_type))
+        heatmap = asset_link_or_none(mode, find_figure_relative_path("deg_pseudobulk", "pseudobulk_heatmap", cell_type))
         fgsea = asset_link_or_none(mode, find_figure_relative_path("deg_pseudobulk_enrichment", "deg_pseudobulk_fgsea", f"{cell_type}_nes_barplot"))
+        gprof_up = asset_link_or_none(mode, find_figure_relative_path("deg_pseudobulk_enrichment", "deg_pseudobulk_gprofiler", f"{cell_type}_up_in_group1_dotplot"))
+        gprof_down = asset_link_or_none(mode, find_figure_relative_path("deg_pseudobulk_enrichment", "deg_pseudobulk_gprofiler", f"{cell_type}_up_in_group2_dotplot"))
         panels.append(
             {
                 "cell_type": cell_type,
                 "volcano": volcano,
                 "has_volcano": volcano is not None,
+                "heatmap": heatmap,
+                "has_heatmap": heatmap is not None,
                 "fgsea": fgsea,
                 "has_fgsea": fgsea is not None,
+                "gprof_up": gprof_up,
+                "gprof_down": gprof_down,
+                "has_gprof_up": gprof_up is not None,
+                "has_gprof_down": gprof_down is not None,
                 "count_rows": panel_counts,
                 "design_rows": panel_design,
-                "top_rows": ranked[:10],
+                "up_rows": up_rows,
+                "down_rows": down_rows,
                 "fgsea_rows": get_top_enrichment_rows(pb_fgsea_rows, cell_type, None),
+                "gprof_up_rows": get_top_enrichment_rows(pb_gprofiler_rows, cell_type, "up_in_group1"),
+                "gprof_down_rows": get_top_enrichment_rows(pb_gprofiler_rows, cell_type, "up_in_group2"),
             }
         )
     body = page_hero(
@@ -1937,6 +1983,20 @@ def render_pseudobulk(data: dict[str, object], mode: str) -> str:
               <p class="small">No pseudobulk volcano figure is available for this cell type. This usually means eligibility was not met or the figure was not generated.</p>
             </article>
         `;
+        const heatmapBlock = panel.has_heatmap ? `
+            <article class="card figure">
+              <img src="${{panel.heatmap}}" alt="Pseudobulk heatmap for ${{panel.cell_type}}" />
+              <div class="figure-meta">
+                <h2>Pseudobulk heatmap</h2>
+                <p>Heatmap summary for the most shifted pseudobulk features in the selected cell type.</p>
+              </div>
+            </article>
+        ` : `
+            <article class="card">
+              <h2>Pseudobulk heatmap</h2>
+              <p class="small">No pseudobulk heatmap is available for this cell type in this run.</p>
+            </article>
+        `;
         const fgseaBlock = panel.has_fgsea ? `
             <article class="card figure">
               <img src="${{panel.fgsea}}" alt="Pseudobulk FGSEA plot for ${{panel.cell_type}}" />
@@ -1951,16 +2011,80 @@ def render_pseudobulk(data: dict[str, object], mode: str) -> str:
               <p class="small">No pseudobulk FGSEA figure is available for this cell type in this run.</p>
             </article>
         `;
-        document.getElementById('pb-panel').innerHTML = `
-          <div class="split">
-            ${{volcanoBlock}}
+        const gprofUpBlock = panel.has_gprof_up ? `
+            <article class="card figure">
+              <img src="${{panel.gprof_up}}" alt="Pseudobulk g:Profiler for ${{panel.cell_type}} up in group 1" />
+              <div class="figure-meta">
+                <h2>g:Profiler: {html.escape(group1_label)}-higher</h2>
+                <p>Over-representation results for pseudobulk genes prioritized in this direction.</p>
+              </div>
+            </article>
+        ` : `
             <article class="card">
-              <h2>Most shifted genes by log2FC</h2>
-              ${{simpleTable(panel.top_rows, [
+              <h2>g:Profiler: {html.escape(group1_label)}-higher</h2>
+              <p class="small">No g:Profiler dotplot is available for this direction in this run.</p>
+            </article>
+        `;
+        const gprofDownBlock = panel.has_gprof_down ? `
+            <article class="card figure">
+              <img src="${{panel.gprof_down}}" alt="Pseudobulk g:Profiler for ${{panel.cell_type}} up in group 2" />
+              <div class="figure-meta">
+                <h2>g:Profiler: {html.escape(group2_label)}-higher</h2>
+                <p>Over-representation results for pseudobulk genes prioritized in this direction.</p>
+              </div>
+            </article>
+        ` : `
+            <article class="card">
+              <h2>g:Profiler: {html.escape(group2_label)}-higher</h2>
+              <p class="small">No g:Profiler dotplot is available for this direction in this run.</p>
+            </article>
+        `;
+        document.getElementById('pb-panel').innerHTML = `
+          <div class="grid cols-2">
+            ${{volcanoBlock}}
+            ${{heatmapBlock}}
+          </div>
+          <div class="grid cols-2">
+            <article class="card">
+              <h2>Top genes up in {html.escape(group1_label)}</h2>
+              ${{simpleTable(panel.up_rows, [
                 {{ key: 'gene', label: 'Gene' }},
                 {{ key: 'log2FC', label: 'log2FC' }},
                 {{ key: 'adjusted_p_value', label: 'Adj. p' }},
                 {{ key: 'direction', label: 'Direction' }},
+              ])}}
+            </article>
+            <article class="card">
+              <h2>Top genes up in {html.escape(group2_label)}</h2>
+              ${{simpleTable(panel.down_rows, [
+                {{ key: 'gene', label: 'Gene' }},
+                {{ key: 'log2FC', label: 'log2FC' }},
+                {{ key: 'adjusted_p_value', label: 'Adj. p' }},
+                {{ key: 'direction', label: 'Direction' }},
+              ])}}
+            </article>
+          </div>
+          <div class="grid cols-2">
+            ${{gprofUpBlock}}
+            ${{gprofDownBlock}}
+          </div>
+          <div class="grid cols-2">
+            <article class="card">
+              <h2>Top g:Profiler terms: {html.escape(group1_label)}</h2>
+              ${{simpleTable(panel.gprof_up_rows, [
+                {{ key: 'term_name', label: 'Term' }},
+                {{ key: 'source', label: 'Source' }},
+                {{ key: 'adjusted_p_value', label: 'Adj. p' }},
+                {{ key: 'intersection_size', label: 'Overlap' }},
+              ])}}
+            </article>
+            <article class="card">
+              <h2>Top g:Profiler terms: {html.escape(group2_label)}</h2>
+              ${{simpleTable(panel.gprof_down_rows, [
+                {{ key: 'term_name', label: 'Term' }},
+                {{ key: 'source', label: 'Source' }},
+                {{ key: 'adjusted_p_value', label: 'Adj. p' }},
+                {{ key: 'intersection_size', label: 'Overlap' }},
               ])}}
             </article>
           </div>
@@ -1996,7 +2120,7 @@ def render_pseudobulk(data: dict[str, object], mode: str) -> str:
           </div>
           <div class="card">
             <h2>Downloads</h2>
-            <p><a href="{asset_link(mode, 'tables/pseudobulk/pseudobulk_full.tsv')}">Full pseudobulk table</a> · <a href="{asset_link(mode, 'tables/pseudobulk/pseudobulk_count_summary.tsv')}">Count summary</a> · <a href="{asset_link(mode, 'tables/pseudobulk/pseudobulk_design_summary.tsv')}">Design summary</a> · <a href="{asset_link(mode, 'tables/enrichment/deg/deg_pseudobulk_fgsea.tsv')}">FGSEA table</a></p>
+            <p><a href="{asset_link(mode, 'tables/pseudobulk/pseudobulk_full.tsv')}">Full pseudobulk table</a> · <a href="{asset_link(mode, 'tables/pseudobulk/pseudobulk_count_summary.tsv')}">Count summary</a> · <a href="{asset_link(mode, 'tables/pseudobulk/pseudobulk_design_summary.tsv')}">Design summary</a> · <a href="{asset_link(mode, 'tables/enrichment/deg/deg_pseudobulk_gprofiler.tsv')}">g:Profiler table</a> · <a href="{asset_link(mode, 'tables/enrichment/deg/deg_pseudobulk_fgsea.tsv')}">FGSEA table</a></p>
           </div>
         `;
       }}
@@ -2322,6 +2446,17 @@ def render_scenic(data: dict[str, object], mode: str) -> str:
                   <p class="small">No enrichment dotplot is available for this cell type in this direction.</p>
                 </article>
             `;
+            const skippedEnrichmentBlock = panel.enrichment_skip_rows.length ? `
+                <article class="card">
+                  <h2>Skipped enrichment calls</h2>
+                  ${{renderScenicTable(panel.enrichment_skip_rows, [
+                    {{ key: 'direction', label: 'Direction' }},
+                    {{ key: 'method', label: 'Method' }},
+                    {{ key: 'reason', label: 'Reason' }},
+                  ])}}
+                </article>
+            ` : '';
+            const enrichmentSummaryClass = panel.enrichment_skip_rows.length ? 'card' : 'card card-span-2';
             document.getElementById('scenic-panel').innerHTML = `
               <div class="grid cols-3">
                 <article class="card">
@@ -2414,7 +2549,7 @@ def render_scenic(data: dict[str, object], mode: str) -> str:
                 ${{enrichmentGroup2Block}}
               </div>
               <div class="grid cols-2">
-                <article class="card">
+                <article class="${{enrichmentSummaryClass}}">
                   <h2>Enrichment run summary</h2>
                   ${{renderScenicTable(panel.enrichment_rows, [
                     {{ key: 'direction', label: 'Direction' }},
@@ -2423,14 +2558,7 @@ def render_scenic(data: dict[str, object], mode: str) -> str:
                     {{ key: 'status', label: 'Status' }},
                   ])}}
                 </article>
-                <article class="card">
-                  <h2>Skipped enrichment calls</h2>
-                  ${{renderScenicTable(panel.enrichment_skip_rows, [
-                    {{ key: 'direction', label: 'Direction' }},
-                    {{ key: 'method', label: 'Method' }},
-                    {{ key: 'reason', label: 'Reason' }},
-                  ])}}
-                </article>
+                ${{skippedEnrichmentBlock}}
               </div>
               <article class="card">
                 <h2>Top enrichment terms</h2>
@@ -3006,6 +3134,7 @@ def main() -> None:
     pb_count_summary = read_tsv(TARGET_DIR / "tables" / "pseudobulk" / "pseudobulk_count_summary.tsv")
     pb_design_summary = read_tsv(TARGET_DIR / "tables" / "pseudobulk" / "pseudobulk_design_summary.tsv")
     pb_fgsea_rows = read_tsv(TARGET_DIR / "tables" / "enrichment" / "deg" / "deg_pseudobulk_fgsea.tsv")
+    pb_gprofiler_rows = read_tsv(TARGET_DIR / "tables" / "enrichment" / "deg" / "deg_pseudobulk_gprofiler.tsv")
     scenic_import_summary = read_tsv_first(
         [
             TARGET_DIR / "metadata" / "scenic_import_run_summary.tsv",
@@ -3101,7 +3230,13 @@ def main() -> None:
     overview_group_umap_rel = get_overview_umap_relative_path("group")
     nav_disabled: set[str] = set()
     pseudobulk_ready = any(row.get("pseudobulk_eligible") == "TRUE" for row in eligibility)
-    pseudobulk_has_outputs = bool(pb_rows or pb_count_summary or pb_design_summary or pb_fgsea_rows)
+    pseudobulk_has_outputs = bool(
+        pb_rows
+        or pb_count_summary
+        or pb_design_summary
+        or pb_fgsea_rows
+        or pb_gprofiler_rows
+    )
     if not (pseudobulk_ready and pseudobulk_has_outputs):
         nav_disabled.add("pseudobulk")
 
@@ -3116,6 +3251,7 @@ def main() -> None:
         "pb_count_summary": pb_count_summary,
         "pb_design_summary": pb_design_summary,
         "pb_fgsea_rows": pb_fgsea_rows,
+        "pb_gprofiler_rows": pb_gprofiler_rows,
         "scenic_import_summary": scenic_import_summary,
         "scenic_regulon_summary": scenic_regulon_summary,
         "scenic_aucell_summary": scenic_aucell_summary,

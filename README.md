@@ -37,6 +37,29 @@ Relative paths in the config resolve from the config file's directory; absolute 
 - Docker (Desktop or Engine) installed and running
 - bash (native on macOS/Linux; WSL on Windows)
 
+## Docker images
+
+Current wrapper defaults point to Docker Hub images:
+
+- `nayoungpark/r-analysis:v3`
+- `nayoungpark/pyscenic-custom:v1`
+
+Pull them before the first run:
+
+```bash
+docker pull nayoungpark/r-analysis:v3
+docker pull nayoungpark/pyscenic-custom:v1
+```
+
+These can be overridden at runtime:
+
+```bash
+export SCFLOWREPORT_R_ANALYSIS_IMAGE=nayoungpark/r-analysis:v3
+export SCFLOWREPORT_PREP_IMAGE=nayoungpark/r-analysis:v3
+export SCFLOWREPORT_PYSCENIC_IMAGE=nayoungpark/pyscenic-custom:v1
+```
+
+
 ## Quick start
 
 ### 0. Clone the repository
@@ -61,38 +84,25 @@ bash run_full_pipeline.sh /path/to/config.yaml 4 0
 
 Runs the complete pipeline end-to-end, including the pySCENIC batch step, and bundles everything into `report_bundle.zip`.
 
+`run_full_pipeline.sh` orchestrates several wrapper scripts under the hood (Seurat compatibility preprocessing, containerized R pass, containerized pySCENIC batch). Most users won't need to touch these directly — see [docs/pipeline_wrapper.md](./docs/pipeline_wrapper.md) if you need to run one on its own.
+
 ### 3. View the report
+
+**Option A — local server:**
 
 ```bash
 cd outdir
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000/report_bundle/` in a browser. The report includes result visualizations, raw output tables, and download links.
+Then open `http://localhost:8000/report_bundle/` in a browser. Port `8000` is just an example — use any free port (e.g. `python3 -m http.server 8080`) and update the URL accordingly.
 
-## Docker images
+**Option B — download and open directly:**
 
-Current wrapper defaults point to Docker Hub images:
+Download `report_bundle.zip` from the output directory, unzip it, and open `index.html` in a browser. No server required.
 
-- `nayoungpark/r-analysis:v3`
-- `nayoungpark/pyscenic-custom:v1`
+The report includes result visualizations, raw output tables, and download links.
 
-Pull them before the first run:
-
-```bash
-docker pull nayoungpark/r-analysis:v3
-docker pull nayoungpark/pyscenic-custom:v1
-```
-
-These can be overridden at runtime:
-
-```bash
-export SCFLOWREPORT_R_ANALYSIS_IMAGE=nayoungpark/r-analysis:v3
-export SCFLOWREPORT_PREP_IMAGE=nayoungpark/r-analysis:v3
-export SCFLOWREPORT_PYSCENIC_IMAGE=nayoungpark/pyscenic-custom:v1
-```
-
-`run_full_pipeline.sh` orchestrates several wrapper scripts under the hood (Seurat compatibility preprocessing, containerized R pass, containerized pySCENIC batch). Most users won't need to touch these directly — see [docs/pipeline_wrapper.md](./docs/pipeline_wrapper.md) if you need to run one on its own.
 
 ## Built-in examples
 

@@ -1,13 +1,31 @@
-# Example
+# Examples
 
-This directory holds an example config and its report output.
+Two complementary examples are provided for different purposes.
 
-## `ifnb_config.yaml`
+## 1. IFNB: Runnable example
 
-Processed IFNB example with usable condition and cell-type metadata — covers DEG, enrichment, LIANA, SCENIC export, and report wiring. Pseudobulk is expected to skip because `orig.ident` provides only one sample per group.
+The `ifnb/` directory provides a ready-to-run configuration using the built-in `example_ifnb` dataset. No external Seurat `.rds` file is required.
 
-**View the report:** [live report](https://nayoung9.github.io/scFlowReport/example/report_bundle/)
+Run the example from the repository root:
+
+```bash
+bash run_full_pipeline.sh example/ifnb/config.yaml 4 0
+```
+
+The example covers DEG, enrichment, LIANA, SCENIC, and report generation. Pseudobulk analysis is expected to be skipped because the dataset contains only one sample identity per comparison group.
+
+This example is intended to demonstrate how to execute scFlowReport without preparing an external input dataset.
+
+## 2. Skin: Pre-generated report example
+
+The `skin/report_bundle/` directory contains a complete pre-generated scFlowReport output from a multi-sample skin scRNA-seq dataset.
+
+The bundle includes the static HTML report together with the associated result tables, visualizations, and downloadable analysis outputs.
+
+This example is provided to demonstrate the structure, content, and interpretability of the final scFlowReport output without requiring users to run the workflow locally.
+
+**View the report:** [Skin dataset example report](URL_HERE)
 
 ## Path note
 
-Relative paths inside `ifnb_config.yaml` resolve from this directory; absolute paths are used as-is.
+Relative paths inside configuration files resolve from the directory containing the configuration file; absolute paths are used as-is.

@@ -24,7 +24,7 @@ The bundle includes the static HTML report together with the associated result t
 
 This example is provided to demonstrate the structure, content, and interpretability of the final scFlowReport output without requiring users to run the workflow locally.
 
-**View the report:** [Skin dataset example report](URL_HERE)
+**View the report:** [Skin dataset example report](https://ibclab-hub.github.io/scFlowReport/example/Skin/)
 
 ## Path note
 

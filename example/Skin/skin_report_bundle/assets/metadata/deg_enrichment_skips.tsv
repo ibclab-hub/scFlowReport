@@ -1,0 +1,2 @@
+analysis	module	cell_type	direction	method	reason
+deg_pseudobulk	deg_enrichment	fibroblasts	up_in_group2	gprofiler2::gost	fewer than 5 genes for ORA

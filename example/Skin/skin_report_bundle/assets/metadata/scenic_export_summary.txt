@@ -1,0 +1,5 @@
+scenic_root_dir: /opt/scflowreport_output/scenic
+scenic_input_dir: /opt/scflowreport_output/scenic/SCENIC_input
+scenic_output_dir: /opt/scflowreport_output/scenic/SCENIC_output
+n_celltypes_exported: 4
+min_pct_cells_expressed: 0.01

@@ -1,0 +1,4 @@
+pipeline_started=2026-08-28 18:16:04 UTC
+comparison_name=AtopicDermatitis vs Control
+group1=ad
+group2=control

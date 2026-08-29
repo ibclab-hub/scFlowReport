@@ -1,0 +1,4 @@
+comparative_label	n_interactions	n_unique_ligands	n_unique_receptors	n_source_cells	n_target_cells
+group1_specific	18	14	11	3	3
+group2_specific	23	14	12	4	4
+shared_prioritized	12	10	6	4	2

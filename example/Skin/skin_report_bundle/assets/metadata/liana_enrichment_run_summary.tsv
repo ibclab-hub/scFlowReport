@@ -1,0 +1,7 @@
+analysis	method	comparative_label	feature_type	n_input_genes	n_result_terms	status
+liana	gprofiler2::gost	group1_specific	ligand	14	7182	completed
+liana	gprofiler2::gost	group1_specific	receptor	11	6897	completed
+liana	gprofiler2::gost	group2_specific	ligand	14	9409	completed
+liana	gprofiler2::gost	group2_specific	receptor	12	7178	completed
+liana	gprofiler2::gost	shared_prioritized	ligand	10	6151	completed
+liana	gprofiler2::gost	shared_prioritized	receptor	6	4650	completed

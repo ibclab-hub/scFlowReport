@@ -1,0 +1,2 @@
+analysis	comparison	cell_type	group1	group2	tf	regulon	mean_auc_group1	mean_auc_group2	delta_auc	p_value	adjusted_p_value	n_cells_group1	n_cells_group2	direction
+scenic_regulon_diff	AtopicDermatitis vs Control	keratinocytes	ad	control	FOSB	FOSB(+),	0.0738281807978778	0.107894322951006	-0.0340661421531278	1.22837587412107e-85	4.47628496501744e-85	1980	20259	up_in_group2

@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCENIC results</title>
+  <style>
+    :root {
+      --bg: #f5f1eb;
+      --panel: #fffdfa;
+      --panel-2: #f8f3ec;
+      --ink: #1f2937;
+      --muted: #667085;
+      --line: #e6ded1;
+      --accent: #155e75;
+      --accent-soft: #d5edf3;
+      --warm: #9a3412;
+      --ok: #166534;
+      --warn: #92400e;
+      --preview: #7c2d12;
+      --shadow: 0 18px 44px rgba(49, 32, 16, 0.08);
+      --radius: 22px;
+      --radius-sm: 16px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(21, 94, 117, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(154, 52, 18, 0.08), transparent 22%),
+        linear-gradient(180deg, #f7f4ef 0%, #f1ebe3 100%);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .shell {
+      width: min(1240px, calc(100% - 32px));
+      margin: 24px auto 48px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 253, 250, 0.92);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 14px;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #0f766e);
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-link {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+    .nav-link.active {
+      color: var(--panel);
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+      box-shadow: 0 10px 24px rgba(21, 94, 117, 0.18);
+    }
+    .nav-link.disabled {
+      color: #98a2b3;
+      background: rgba(238, 242, 246, 0.82);
+      border-color: #e5e7eb;
+      pointer-events: none;
+      cursor: default;
+      box-shadow: none;
+    }
+    .hero {
+      margin-top: 18px;
+      padding: 36px;
+      border-radius: 32px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(252, 247, 240, 0.96)),
+        repeating-linear-gradient(90deg, rgba(31, 41, 55, 0.02) 0, rgba(31, 41, 55, 0.02) 1px, transparent 1px, transparent 18px);
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h1, h2, h3 {
+      font-family: var(--serif);
+      letter-spacing: -0.02em;
+    }
+    h1 {
+      margin: 16px 0 12px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 0.98;
+      max-width: 900px;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+    .page-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #f0d7cc;
+      background: #fff5ef;
+      color: var(--preview);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 250, 0.88);
+      box-shadow: var(--shadow);
+    }
+    .card-span-2 {
+      grid-column: span 2;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .metric-value {
+      display: block;
+      margin-top: 8px;
+      font-size: 32px;
+      font-family: var(--serif);
+      font-weight: 700;
+    }
+    .metric-note {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 132px;
+      padding: 10px 16px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .status.ready {
+      background: #eaf8ef;
+      color: var(--ok);
+    }
+    .status.preview {
+      background: #fff1e7;
+      color: var(--warn);
+    }
+    .status.unavailable {
+      background: #eef2f6;
+      color: #475467;
+    }
+    .module-item.is-disabled {
+      opacity: 0.82;
+    }
+    .module-item.is-disabled h3 {
+      color: var(--ink);
+    }
+    .module-item-link.is-disabled {
+      pointer-events: none;
+      cursor: default;
+      text-decoration: none;
+      color: inherit;
+    }
+    .module-item-link.is-disabled:hover .module-item {
+      border-color: var(--line);
+      box-shadow: none;
+      transform: none;
+    }
+    .module-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .module-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+    .module-item h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .module-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 520px;
+    }
+    .module-item-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+    .module-item-link:hover {
+      text-decoration: none;
+    }
+    .module-item-link:hover .module-item {
+      border-color: #d5c8b5;
+      box-shadow: 0 14px 28px rgba(49, 32, 16, 0.08);
+      transform: translateY(-1px);
+    }
+    .module-item-link h3 {
+      color: var(--accent);
+    }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .subnav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 250, 0.9);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+    .subnav-link.active {
+      color: var(--panel);
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(21, 94, 117, 0.18);
+    }
+    .figure {
+      overflow: hidden;
+      padding: 0;
+    }
+    .figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+    }
+    .figure-meta {
+      padding: 18px 20px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .section-divider {
+      margin: 26px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .section-divider h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+    .section-divider p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 760px;
+    }
+    .selector-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .stack {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    select {
+      appearance: none;
+      min-width: 220px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--panel);
+    }
+    .table-scroll table {
+      min-width: 100%;
+      margin: 0;
+    }
+    .table-caption {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .plot-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      max-width: 100%;
+      max-height: 460px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .plot-frame img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 430px;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+    .figure-disclosure summary {
+      font-size: 20px;
+    }
+    details.disclosure {
+      padding: 0;
+      overflow: hidden;
+    }
+    details.disclosure[open] {
+      padding-bottom: 22px;
+    }
+    details.disclosure summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px;
+      cursor: pointer;
+      list-style: none;
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    details.disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+    .summary-note {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .disclosure-body {
+      padding: 0 22px;
+    }
+    .mono {
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .download-groups {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .download-subgroup + .download-subgroup {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .download-subgroup h3 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .download-subsections {
+      display: grid;
+      gap: 2px;
+    }
+    .nested-disclosure {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      overflow: visible;
+    }
+    .nested-disclosure summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      cursor: pointer;
+      list-style: none;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .nested-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+    .nested-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nested-label::before {
+      content: "▶";
+      font-size: 9px;
+      color: var(--muted);
+      transform: translateY(-1px);
+    }
+    .nested-disclosure .summary-note {
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+    .nested-disclosure[open] .nested-label::before {
+      content: "▼";
+    }
+    .nested-disclosure-body {
+      padding: 0 0 6px 16px;
+    }
+    .download-groups ul {
+      margin: 14px 0 0;
+      padding-left: 18px;
+    }
+    .download-groups li {
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+    .bars {
+      display: grid;
+      gap: 12px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 54px;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .track {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e8e0d5;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+    }
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    @media (max-width: 980px) {
+      .grid.cols-4, .grid.cols-3, .grid.cols-2, .split {
+        grid-template-columns: 1fr;
+      }
+      .card-span-2 {
+        grid-column: auto;
+      }
+      .topbar {
+        border-radius: 28px;
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+  </style>
+  <script>
+  function toFiniteNumber(value) {
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : null;
+  }
+
+  function formatDisplayValue(value, key = '') {
+    if (value === null || value === undefined || value === '') {
+      return '';
+    }
+    const keyText = String(key || '').toLowerCase();
+    const numeric = toFiniteNumber(value);
+    if (numeric === null) {
+      return String(value);
+    }
+
+    if (
+      keyText.includes('adjusted_p') ||
+      keyText.includes('p_value') ||
+      keyText === 'pval' ||
+      keyText.includes('qvalue') ||
+      keyText.includes('fdr')
+    ) {
+      if (numeric === 0) {
+        return '0';
+      }
+      if (Math.abs(numeric) < 0.01 || Math.abs(numeric) >= 1000) {
+        return numeric.toExponential(2);
+      }
+      return numeric.toFixed(2);
+    }
+
+    if (
+      keyText.startsWith('n_') ||
+      keyText.endsWith('_count') ||
+      keyText.includes('cells') ||
+      keyText.includes('count') ||
+      keyText.includes('size') ||
+      keyText.includes('rank')
+    ) {
+      if (Number.isInteger(numeric)) {
+        return numeric.toLocaleString();
+      }
+      return numeric.toFixed(2);
+    }
+
+    if (Number.isInteger(numeric)) {
+      return numeric.toLocaleString();
+    }
+
+    if (Math.abs(numeric) >= 1000 || Math.abs(numeric) < 0.01) {
+      return numeric.toExponential(2);
+    }
+
+    return numeric.toFixed(2);
+  }
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+      <span>scFlowReport static report</span>
+      </div>
+      <nav class="nav"><a class="nav-link" href="index.html">Overview</a><a class="nav-link" href="deg.html">DEG</a><a class="nav-link" href="pseudobulk.html">Pseudobulk</a><a class="nav-link active" href="scenic.html">SCENIC</a><a class="nav-link" href="liana.html">LIANA</a><a class="nav-link" href="downloads.html">Downloads</a></nav>
+    </div>
+    
+    <section class="hero">
+      <span class="eyebrow">Static analysis report</span>
+      <h1>SCENIC results.</h1>
+      <p class="subtitle">This page summarizes regulon strength, between-group shifts, and regulator connectivity for each selected cell type.</p>
+      <div class="page-note">SCENIC cards are populated from imported summary tables and matched figure outputs for the current run.</div>
+    </section>
+    
+        <section class="card">
+          <div class="selector-row">
+            <label for="scenic-celltype" class="metric-label">Cell type</label>
+            <select id="scenic-celltype">
+        <option value="dccell">dccell</option><option value="fibroblasts">fibroblasts</option><option value="keratinocytes">keratinocytes</option><option value="tcell">tcell</option>
+            </select>
+          </div>
+          <div id="scenic-panel"></div>
+        </section>
+        
+        <script>
+          const scenicPanels = [{"cell_type": "dccell", "n_regulons": "221", "n_regulators": "1191", "n_groups": "2", "regulon_rows": [{"cell_type": "dccell", "regulon": "SPI1(+),", "n_targets": "4263", "mean_auc": "0.0717864056545743"}, {"cell_type": "dccell", "regulon": "YBX1(+),", "n_targets": "6366", "mean_auc": "0.059081293048768"}, {"cell_type": "dccell", "regulon": "ILF2(+),", "n_targets": "1553", "mean_auc": "0.0506503314927503"}, {"cell_type": "dccell", "regulon": "NR6A1(+),", "n_targets": "579", "mean_auc": "0.048528129568951"}, {"cell_type": "dccell", "regulon": "ATF4(+),", "n_targets": "2087", "mean_auc": "0.0474170312860247"}, {"cell_type": "dccell", "regulon": "MAF(+),", "n_targets": "1544", "mean_auc": "0.0449798334084592"}, {"cell_type": "dccell", "regulon": "RUNX2(+),", "n_targets": "595", "mean_auc": "0.0370483611519884"}, {"cell_type": "dccell", "regulon": "CEBPB(+),", "n_targets": "1683", "mean_auc": "0.0361354662918146"}, {"cell_type": "dccell", "regulon": "FOS(+),", "n_targets": "2947", "mean_auc": "0.0353386634648159"}, {"cell_type": "dccell", "regulon": "MYC(+),", "n_targets": "1041", "mean_auc": "0.0333224166103222"}, {"cell_type": "dccell", "regulon": "KLF6(+),", "n_targets": "7997", "mean_auc": "0.0327759687005102"}, {"cell_type": "dccell", "regulon": "ETV6(+),", "n_targets": "2492", "mean_auc": "0.0320799057170761"}], "aucell_rows": [{"cell_type": "dccell", "group": "ad", "regulon": "MAF(+),", "mean_auc": "0.0807764956628085"}, {"cell_type": "dccell", "group": "ad", "regulon": "CEBPB(+),", "mean_auc": "0.0531600018793694"}, {"cell_type": "dccell", "group": "ad", "regulon": "ETV6(+),", "mean_auc": "0.0414427918290009"}, {"cell_type": "dccell", "group": "ad", "regulon": "PRDM1(+),", "mean_auc": "0.0410764088480126"}, {"cell_type": "dccell", "group": "ad", "regulon": "ZNF770(+),", "mean_auc": "0.0330994124033978"}, {"cell_type": "dccell", "group": "ad", "regulon": "CEBPD(+),", "mean_auc": "0.0307506892550723"}, {"cell_type": "dccell", "group": "ad", "regulon": "NFAT5(+),", "mean_auc": "0.0275773881756829"}, {"cell_type": "dccell", "group": "ad", "regulon": "JUNB(+),", "mean_auc": "0.0273912360818377"}, {"cell_type": "dccell", "group": "ad", "regulon": "RUNX2(+),", "mean_auc": "0.0265855527878904"}, {"cell_type": "dccell", "group": "ad", "regulon": "NR6A1(+),", "mean_auc": "0.022579807835604"}, {"cell_type": "dccell", "group": "ad", "regulon": "BACH1(+),", "mean_auc": "0.0209522897106725"}, {"cell_type": "dccell", "group": "ad", "regulon": "ATF4(+),", "mean_auc": "0.0197151176918407"}], "adjacency_rows": [{"cell_type": "dccell", "regulator": "KLF6", "n_targets": "7997", "mean_importance": "0.993992485497811"}, {"cell_type": "dccell", "regulator": "PKM", "n_targets": "7825", "mean_importance": "0.796949422497541"}, {"cell_type": "dccell", "regulator": "ENO1", "n_targets": "7702", "mean_importance": "1.31218766974712"}, {"cell_type": "dccell", "regulator": "RPL35", "n_targets": "7562", "mean_importance": "1.39889363777599"}, {"cell_type": "dccell", "regulator": "YWHAZ", "n_targets": "6948", "mean_importance": "0.665919062795322"}, {"cell_type": "dccell", "regulator": "RAN", "n_targets": "6931", "mean_importance": "0.977046248197321"}, {"cell_type": "dccell", "regulator": "REL", "n_targets": "6904", "mean_importance": "0.597571526998761"}, {"cell_type": "dccell", "regulator": "RPS4X", "n_targets": "6845", "mean_importance": "0.867833349050648"}, {"cell_type": "dccell", "regulator": "EEF1D", "n_targets": "6665", "mean_importance": "0.339295202851246"}, {"cell_type": "dccell", "regulator": "UBB", "n_targets": "6573", "mean_importance": "0.343444647978391"}, {"cell_type": "dccell", "regulator": "YBX1", "n_targets": "6366", "mean_importance": "0.429064157470625"}, {"cell_type": "dccell", "regulator": "YWHAE", "n_targets": "6288", "mean_importance": "0.574464732963888"}], "diff_rows": [{"analysis": "scenic_regulon_diff", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "tf": "MAF", "regulon": "MAF(+),", "mean_auc_group1": "0.0807764956628085", "mean_auc_group2": "0.0167289971306051", "delta_auc": "0.0640474985322034", "p_value": "8.05040855043924e-86", "adjusted_p_value": "5.73916222466798e-85", "n_cells_group1": "1228", "n_cells_group2": "1556", "direction": "up_in_group1"}, {"analysis": "scenic_regulon_diff", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "tf": "ATF4", "regulon": "ATF4(+),", "mean_auc_group1": "0.0197151176918407", "mean_auc_group2": "0.0692794669503295", "delta_auc": "-0.0495643492584888", "p_value": "2.79281902863468e-236", "adjusted_p_value": "3.08606502664132e-234", "n_cells_group1": "1228", "n_cells_group2": "1556", "direction": "up_in_group2"}, {"analysis": "scenic_regulon_diff", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "tf": "NR6A1", "regulon": "NR6A1(+),", "mean_auc_group1": "0.022579807835604", "mean_auc_group2": "0.0690066251271453", "delta_auc": "-0.0464268172915413", "p_value": "1.46840804954279e-236", "adjusted_p_value": "3.08606502664132e-234", "n_cells_group1": "1228", "n_cells_group2": "1556", "direction": "up_in_group2"}, {"analysis": "scenic_regulon_diff", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "tf": "MAFB", "regulon": "MAFB(+),", "mean_auc_group1": "0.0425999815751826", "mean_auc_group2": "0.0117298030005744", "delta_auc": "0.0308701785746082", "p_value": "1.02103324741199e-217", "adjusted_p_value": "5.64120869195124e-216", "n_cells_group1": "1228", "n_cells_group2": "1556", "direction": "up_in_group1"}, {"analysis": "scenic_regulon_diff", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "tf": "FOS", "regulon": "FOS(+),", "mean_auc_group1": "0.052512982337792", "mean_auc_group2": "0.0217846380303593", "delta_auc": "0.0307283443074328", "p_value": "3.86063759982194e-209", "adjusted_p_value": "1.42200151593442e-207", "n_cells_group1": "1228", "n_cells_group2": "1556", "direction": "up_in_group1"}, {"analysis": "scenic_regulon_diff", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "tf": "CEBPB", "regulon": "CEBPB(+),", "mean_auc_group1": "0.0531600018793694", "mean_auc_group2": "0.0226996502882688", "delta_auc": "0.0304603515911006", "p_value": "1.06490018735115e-179", "adjusted_p_value": "2.61492157116228e-178", "n_cells_group1": "1228", "n_cells_group2": "1556", "direction": "up_in_group1"}], "target_gene_rows": [{"analysis": "scenic_target_enrichment", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "n_regulons": "4", "n_target_genes": "566", "top_n_targets_per_regulon": "200", "importance_quantile": "0.9", "regulons": "MAFB(+),,FOS(+),,CEBPB(+),,MAF(+),", "tf_genes": "MAFB,FOS,CEBPB,MAF", "target_genes": "CTSL,RNASET2,TGFBI,FCGRT,PLD3,LGMN,MPP1,CTSB,C3AR1,RGL1,SLC7A8,SMIM4,FOLR2,RIN2,SLC30A1,MS4A4A,HRH1,MSR1,CYBB,EMP1,CTSD,CLEC2B,LILRB5,DENND4C,C1QC,MFSD1,DAB2,NPL,IL10RB-DT,SLC11A1,MARCO,TIMP2,TFEC,SEPP1,PRNP,OSBPL1A,CCR5,GAS7,KCTD12,NRP1,MITF,RNASE1,C1QA,DNMT1,GATM,MERTK,RNF130,SLC16A10,CD209,LAIR1,CD68,MUCL1,PLA2G7,GPR85,HTRA1,CSF1R,VCAN,MSI2,SATB1,PLTP,TSPAN4,CCL3,F13A1,SPRED1,MAF,AC127070.2,FCGR2A,PDK4,PIK3AP1,SMIM25,TLR2,PILRA,FAM198B,CMKLR1,C5AR1,BLVRB,CPM,AC245452.1,CCR1,ARHGAP18,MTRNR2L3,LYVE1,GLUL,GPNMB,FCER1G,FRMD4B,CTSK,CD163,LAPTM5,FAM20C,P2RY12,SLC40A1,S100A12,SLC8A1,ZNF385A,ATP8B4,CD14,NCDN,GIMAP4,LILRB3,DUSP6,MMP9,SLC31A1,HIF1A,SDC2,SCARB2,LRP1,LRRC25,FPR3,SLC7A7,CFD,HCST,TOM1L1,GPR34,FKBP15,CALML4,LACC1,MEF2C,SAMHD1,PJA1,STAT4,EPB41L3,ADGRE5,FCGR3A,MYO1F,VSIG4,ZEB2,HPGDS,ABCA1,MAMDC2,PLXDC2,CRAMP1,CD4,PLAUR,AL035078.1,SCGB2A2,AP1B1,SPP1,LUCAT1,TCHH,GLMP,GNS,ITGB2,P2RY14,RAB20,SCN9A,ENG,MNT,RAB25,DTX2,C1QB,HPCAL1,SLFN11,ATP6AP2,LY6D,CNRIP1,LILRB4,AL118506.1,CCL13,MMP19,TREM2,TMEM39B,AL022322.2,CR1,NCEH1,LPXN,LINC01272,MS4A6A,SLC22A18AS,CDA,STAB1,SH3BP2,IPMK,KLK6,FCGR2B,SLC11A2,AIF1,SBF2-AS1,CPQ,LRRC45,EEPD1,CHST15,PSAP,MRC1,IL27RA,CCDC170,TCN2,JMJD4,GFRA2,C1orf162,TMEM154,ASAH1,SLC43A3,RAB31,CEBPB,PLXND1,CD36,DCD,CRYL1,IL10RB-AS1,FOSB,EGR1,LINC00936,FCN1,EGR3,DNAJB1,NR4A2,SGK1,CAMK2D,EGLN3,ZFP36L2,SLC16A6,NRARP,BRE-AS1,METRNL,DUSP2,RGCC,ILF3-AS1,NAPSB,TSPAN5,EVI2B,CST3,CD48,OTULINL,LOC284454,DDX3Y,NSUN6,ARL5A,CPVL,LMNA,MYLIP,LST1,CITED2,FUCA1,ZFP36,C1orf54,S100A4,CREB5,ICAM3,DNASE1L3,PTAFR,PARVG,KIFC3,MARCH1,FAM46A,PTPRE,CKLF,MIDN,FGL2,SOCS7,TSC22D3,ADRB2,AKR7A2,RNF139-AS1,TGFBR2,TAGAP,GOT2,SLC2A3,AOAH,TNF,ZNF331,DUSP1,F3,LRRC75A-AS1,AMZ2P1,PLSCR1,LAT2,PNP,PPP1R15A,SLC19A2,LIMD2,PDXP,LY86,WAS,JUN,RASD1,KLF2,HBEGF,SLC35B4,ALDH9A1,IL10,SERPINB2,SEPT9,HEXA,MYOF,IER2,IL36RN,CADM1,WSB1,SH3BGRL3,RASA2,KCTD11,MPZL3,HS3ST3B1,BANK1,CORO1A,CASP1,RGS14,SNX22,DHODH,IRF8,USP30,PHC2,CD1C,SERPINB7,AREG,AMOTL2,RGS2,KLF4,GAS5,RAB11FIP5,EEF1G,GNB2L1,CCNL1,ATP1B1,LINS1,UFD1L,NLRP3,FBXL19-AS1,LPCAT2,CXorf21,RDH13,PDLIM2,CLEC10A,SLC38A2,HOPX,POLB,PPM1J,DUOXA1,YAP1,IL1R2,KDM6B,MCUB,KRT16,MAPRE2,CCNH,CD33,PPT1,KPNA5,ATP5B,SLC1A5,PYCARD,SRC,SLAMF8,FAM26F,NAA20,ERO1B,MAPKAPK3,CD44,RGS18,GNG12,SNHG5,GPR68,TTC39B,ASGR1,IFITM2,COL8A2,EREG,PAAF1,C1orf68,CD55,UBAC2,CDS1,RGS19,HSPA1B,TTC39C,SLC7A5P2,FXYD5,CLPB,CXCL2,POLD2,C3orf58,FAM129B,KIF27,TMEM173,PROSC,HSPBP1,EHF,NCF2,SH3BP1,ATP5G1,LOC100506860,CLEC7A,ITPRIPL1,PSTPIP1,LINC01128,NR4A1,FTCDNL1,CEBPD,CTSS,CYP1B1,KIAA0930,ZNF461,MCRIP2,NPC2,PTPN6,SMOX,SCX,GLRX,SLC31A2,FEZ1,ZKSCAN3,CD82,ZNF628,PTPN7,CLEC5A,AC073332.1,ZNF223,GK,ATP6V1C1,MAFB,ZFP3,IL17RA,ARSG,HEXB,RPS6KA2,SETD7,CEMIP2,ZNF605,DET1,PLEKHA2,LAMP1,FNDC3A,SBF2,ATP6V0A1,CD63,HSD3B7,CATSPER2,ADSS,BLOC1S5,EAF1,USF2,RCBTB2,CUEDC1,SCPEP1,BPGM,CRADD,HK2,HVCN1,MROH6,NUMB,C1orf122,MS4A7,PIP4P2,PDXK,GLB1L,RNASE6,IARS,GPAT3,ATP1A1,SNX27,LMO2,SEMA6B,POU2F2,ATP13A3,AC244090.1,ZNF891,GNLY,BMP1,AC114760.2,MICALL1,TCIRG1,ZNF90,FABP4,ATP6AP1,SEC22A,NAGK,UBALD2,C1orf116,FTH1,XBP1,TMEM181,GPX3,LRRC69,FYN,DNAJC3,WFDC12,SLC37A2,DRAM2,NUP37,FAM185A,CLEC4E,NAIP,PGPEP1,LIPA,MMP14,KIAA1551,ADAP2,PRKAR1B,GBAT2,MAPK14,GARS,ZNF23,AC009779.2,ZNF35,AKR1B1,SPHK1,HIST1H2BN,CPSF4,C6orf136,TLR4,SERPINB8,CCL18,PMP22,SASH1,CXCL1,ASRGL1,GSAP,TRIM14,ETV5,IFI27L2,GIMAP7,CD163L1,ABCA6,ALDH1A1,SLCO2B1,TACC3,MPEG1,OLFML2B,OAS3,GYPC,ADORA3,TRMT1,CLEC3B,RAC2,RETN,ARAP1,SIGLEC1,NCF4,FZD1,FAM13A,MT1H,CEBPA,COLGALT1,ZNF211,AL441992.1,DMXL2,ALDH3B1,CPED1,APOL6,ARHGAP4,MX2,CLEC4GP1,ITGB5,NCOA1,CATSPERG,ZG16B,TMEM37,DYNC2H1,CLEC4G,HADH,SELENOP,EMB,ECM1,ATG7,IVNS1ABP,ACVRL1,ZBTB40,ABCD1,ANG,IGFBP4,ZCCHC24,NOP9,BOLA2B,C2,UCP2"}, {"analysis": "scenic_target_enrichment", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "n_regulons": "2", "n_target_genes": "258", "top_n_targets_per_regulon": "200", "importance_quantile": "0.9", "regulons": "ATF4(+),,NR6A1(+),", "tf_genes": "ATF4,NR6A1", "target_genes": "LCN2,CNFN,SPRR2E,TMEM40,LCE3D,CRCT1,SLPI,SPRR2B,KRT23,SBSN,CLDN4,RAB3B,RNASE7,LCE3E,SPRR1B,SERPINB4,KRT80,ATP6V1C2,CCNL1,SDCBP2,ALDH1A3,HEPHL1,SPRR2G,ABCA12,SDR9C7,STX3,CPA4,ELOVL4,S100A7,PSPH,KRTDAP,MARCH7,S100A8,UPP1,PPP1R15A,GADD45B,STK26,AC023157.3,WWC1,HOOK1,RHCG,SPRR2D,NR1D1,SLC44A2,ARL5B,RNF39,HOPX,ADM,CDSN,C6orf132,MTRNR2L10,TENT5B,SPRR2A,BPIFC,ARG1,HSPB8,PLCXD1,PRR9,TBC1D15,UBAP1,RSRC2,ELF3,KHDC4,FLCN,SNHG12,PHLDA2,TMPRSS13,IFRD1,FAM25A,PRSS3,YOD1,TEAD1,FBXO3,HIVEP2,PTK2B,AZGP1,ITPKC,SULT2B1,FMR1,AC015912.3,NEDD4L,TNFRSF12A,TRA2A,SERPINB3,S100A9,SERTAD1,OSMR,FCHSD1,GRHL1,RCHY1,ARHGAP32,PTP4A1,ELMOD1,HERC4,SIRT1,FAM83G,RPS20,EFNA1,EHF,RSPH1,RPS16,IL1RL1,IER2,TUFT1,EPS8L1,ELOC,SCNN1D,CKS2,TRPV3,SUN1,RHBDF1,CALML5,PER1,YAP1,MYO6,OCLN,DLX2,DHRS9,C12orf29,LINC00707,SMPD3,H1F0,CASZ1,CERS3,LCE2C,PFKFB2,NXF1,NDEL1,NR1D2,CST6,PI3,RPL31,GAB1,BLZF1,AC010618.3,LYPD5,ZNF681,ABHD5,AC009501.1,POLDIP3,SNAI1,LNX1,CHP1,SPRR1A,CTSV,VPS37B,ADGRL2,ARID5B,NAV3,ADIPOR2,MID1IP1,AC005261.3,HIP1R,KLK10,PNRC2,CYR61,TMEM45B,EGR1,GPR87,B3GALNT2,AC020916.1,CLK1,HIST1H2AE,NFKBIA,ALOXE3,SYN1,ZNF750,RPL13A,MDFI,WASL,ZNF844,CHMP2B,BAG2,CSTA,DMKN,AL161431.1,CALCOCO1,KLK5,UBXN2B,YY1AP1,STXBP6,HMCES,RNF223,LCE2D,HSPB1,KRT17,ERBIN,ENTPD1,DIXDC1,HIST1H4H,AC026401.3,ZFP36,UBALD1,LINC01764,PM20D2,NPC1,RPLP2,PNP,PRSS22,VAMP7,SHLD1,ZNF829,NBPF14,FFAR2,TAF8,CARD19,NAT14,GPD1L,HBA1,ITGA3,MFSD4B,NSMCE4A,ICAM2,CCDC62,CC2D2A,RHOH,PROCR,L3MBTL2,TOE1,LYRM1,TOR1AIP1,CCL19,RBM38,DUS2,RRN3P3,ANGPT2,CISH,DEPDC5,MDK,PTPN7,HEXDC,CHI3L1,MRTO4,DROSHA,COQ8A,AVL9,MICB,SPOUT1,CD7,CD3E,BLOC1S3,LRG1,PEX10,MARCH8,VAC14,SCO1,VAPB,PCSK1N,PMS2,CNIH1,AP3M2,ZFYVE28,NBPF26,UVSSA,CAV1,LINC00909,TRIM35,KIAA0355"}], "enrichment_rows": [{"module": "scenic_enrichment", "method": "gprofiler2::gost", "cell_type": "dccell", "direction": "up_in_group1", "n_input_genes": "566", "n_result_terms": "26344", "status": "completed"}, {"module": "scenic_enrichment", "method": "gprofiler2::gost", "cell_type": "dccell", "direction": "up_in_group2", "n_input_genes": "258", "n_result_terms": "19645", "status": "completed"}], "enrichment_skip_rows": [], "gprofiler_rows": [], "diff_total_rows": 221, "group1_label": "ad", "group2_label": "control", "top_regulons": "assets/figures/scenic/scenic_top_regulons_dccell.png", "heatmap": "assets/figures/scenic/scenic_regulon_activity_heatmap_dccell.png", "top_regulators": "assets/figures/scenic/scenic_top_regulators_dccell.png", "delta_barplot": "assets/figures/scenic/scenic_regulon_delta_barplot_dccell.png", "volcano": "assets/figures/scenic/scenic_regulon_volcano_dccell.png", "enrichment_group1": "assets/figures/scenic_enrichment/scenic_gprofiler_dccell_up_in_group1_dotplot.png", "enrichment_group2": "assets/figures/scenic_enrichment/scenic_gprofiler_dccell_up_in_group2_dotplot.png", "has_top_regulons": true, "has_heatmap": true, "has_top_regulators": true, "has_delta_barplot": true, "has_volcano": true, "has_enrichment_group1": true, "has_enrichment_group2": true, "regulon_summary_download": "assets/tables/scenic/scenic_regulon_summary_dccell.tsv", "aucell_download": "assets/tables/scenic/scenic_aucell_group_summary_dccell.tsv", "adjacency_download": "assets/tables/scenic/scenic_adjacency_summary_dccell.tsv", "diff_filtered_download": "assets/tables/scenic/scenic_regulon_differential_filtered_dccell.tsv", "diff_full_download": "assets/tables/scenic/scenic_regulon_differential_full_dccell.tsv", "target_genes_download": "assets/tables/scenic/scenic_target_gene_sets_dccell.tsv"}, {"cell_type": "fibroblasts", "n_regulons": "162", "n_regulators": "920", "n_groups": "2", "regulon_rows": [{"cell_type": "fibroblasts", "regulon": "YBX1(+),", "n_targets": "5085", "mean_auc": "0.19801039989764"}, {"cell_type": "fibroblasts", "regulon": "CEBPD(+),", "n_targets": "1922", "mean_auc": "0.116692728439441"}, {"cell_type": "fibroblasts", "regulon": "CEBPB(+),", "n_targets": "1826", "mean_auc": "0.0949896603604012"}, {"cell_type": "fibroblasts", "regulon": "JUND(+),", "n_targets": "1474", "mean_auc": "0.0909596195228749"}, {"cell_type": "fibroblasts", "regulon": "NR2F2(+),", "n_targets": "1684", "mean_auc": "0.0786556526741036"}, {"cell_type": "fibroblasts", "regulon": "ZNF714(+),", "n_targets": "529", "mean_auc": "0.049678691472298"}, {"cell_type": "fibroblasts", "regulon": "JUN(+),", "n_targets": "1919", "mean_auc": "0.0496748081428809"}, {"cell_type": "fibroblasts", "regulon": "TCF7L2(+),", "n_targets": "1878", "mean_auc": "0.0457956194945498"}, {"cell_type": "fibroblasts", "regulon": "FOS(+),", "n_targets": "864", "mean_auc": "0.0450640138995397"}, {"cell_type": "fibroblasts", "regulon": "NFIC(+),", "n_targets": "3124", "mean_auc": "0.0411202826582679"}, {"cell_type": "fibroblasts", "regulon": "NR4A1(+),", "n_targets": "903", "mean_auc": "0.0406082761942618"}, {"cell_type": "fibroblasts", "regulon": "NR3C1(+),", "n_targets": "1737", "mean_auc": "0.034052190600764"}], "aucell_rows": [{"cell_type": "fibroblasts", "group": "ad", "regulon": "YBX1(+),", "mean_auc": "0.221197733592152"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "CEBPD(+),", "mean_auc": "0.129526822280765"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "CEBPB(+),", "mean_auc": "0.104980251777895"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "JUND(+),", "mean_auc": "0.103385149905312"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "NR2F2(+),", "mean_auc": "0.0837209659408742"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "ZNF714(+),", "mean_auc": "0.0396035645718377"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "HES1(+),", "mean_auc": "0.0357006080054468"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "CHURC1(+),", "mean_auc": "0.0222902730452111"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "ZBTB7B(+),", "mean_auc": "0.0205077460861523"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "SOX13(+),", "mean_auc": "0.0182643502011567"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "SOX18(+),", "mean_auc": "0.0159577404389239"}, {"cell_type": "fibroblasts", "group": "ad", "regulon": "ELK4(+),", "mean_auc": "0.0111997966997804"}], "adjacency_rows": [{"cell_type": "fibroblasts", "regulator": "ANXA1", "n_targets": "5249", "mean_importance": "0.952593053232431"}, {"cell_type": "fibroblasts", "regulator": "YBX1", "n_targets": "5085", "mean_importance": "0.944548839689822"}, {"cell_type": "fibroblasts", "regulator": "UBB", "n_targets": "4574", "mean_importance": "0.798703151393401"}, {"cell_type": "fibroblasts", "regulator": "HMGB1", "n_targets": "4285", "mean_importance": "0.573693505723758"}, {"cell_type": "fibroblasts", "regulator": "EEF1D", "n_targets": "4191", "mean_importance": "0.51188285792256"}, {"cell_type": "fibroblasts", "regulator": "PRRX1", "n_targets": "3970", "mean_importance": "0.365476420760796"}, {"cell_type": "fibroblasts", "regulator": "RBM3", "n_targets": "3824", "mean_importance": "0.487578978258106"}, {"cell_type": "fibroblasts", "regulator": "CD59", "n_targets": "3743", "mean_importance": "0.448363848804509"}, {"cell_type": "fibroblasts", "regulator": "HSPA5", "n_targets": "3724", "mean_importance": "0.601431667839275"}, {"cell_type": "fibroblasts", "regulator": "DAB2", "n_targets": "3637", "mean_importance": "0.456259914034368"}, {"cell_type": "fibroblasts", "regulator": "SOD1", "n_targets": "3613", "mean_importance": "0.537500387471735"}, {"cell_type": "fibroblasts", "regulator": "TPI1", "n_targets": "3381", "mean_importance": "0.606573743697164"}], "diff_rows": [{"analysis": "scenic_regulon_diff", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "tf": "YBX1", "regulon": "YBX1(+),", "mean_auc_group1": "0.221197733592152", "mean_auc_group2": "0.179825172463841", "delta_auc": "0.0413725611283109", "p_value": "1.66369159583583e-69", "adjusted_p_value": "2.45016398659458e-68", "n_cells_group1": "5446", "n_cells_group2": "6944", "direction": "up_in_group1"}], "target_gene_rows": [{"analysis": "scenic_target_enrichment", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "n_regulons": "1", "n_target_genes": "200", "top_n_targets_per_regulon": "200", "importance_quantile": "0.9", "regulons": "YBX1(+),", "tf_genes": "YBX1", "target_genes": "SOD1,HMGB1,LAPTM4A,CD59,RBM3,TPI1,SELM,HNRNPA1,MGST3,RNASEH2C,NDUFA4,GPX4,NAP1L1,TBX3,MYL6,PRDX5,EID1,EEF1D,HNRNPC,BRK1,ITM2B,RAN,SRP9,SNRPB2,RAB2A,POLE3,PRRX1,UQCRB,MYC,DRAP1,PTMS,ARPC3,ENO1,ATP5L,COX7A2,NCL,UBXN1,CDK2AP1,ELF2,POLE4,COX7B,HINT1,MORF4L1,AKR1A1,NDUFB11,MAGOH,HNRNPA0,RAB7A,DSTN,MIF,SUCLG1,MYL12B,TCEB2,COX5B,SH3BGRL,COX6A1,GAPDH,GRHPR,SNRPD1,EIF3H,CCDC25,DYNLL1,PSME1,ATP5E,NDUFB7,YWHAE,NDUFB3,FAU,COX8A,UQCR11,BTF3,COX7C,CYCS,NAA38,GTF3A,SNHG5,TOMM6,EIF3F,EDF1,COX6B1,EEF1G,COX6C,UQCR10,TPM1,CFL1,CALM1,SNRPD2,SUMO2,CTNNB1,GTF2H5,CSNK2B,NACA,TBCA,USMG5,PSMA2,ATP5O,CHURC1,NDUFS5,SERF2,DAB2,RAC1,CDC42,HLA-C,IFITM2,HMGB2,PARK7,SEC61B,PRDX6,EGR1,C4orf3,SLC25A3,MINOS1,UQCRQ,OST4,UGP2,NDUFS6,SEPT7,RSL1D1,MRPS18C,FEZ1,C6orf48,KLF3,SYF2,SNX3,MRPS21,CUTA,PRKCDBP,SCAND1,NDUFB4,CHCHD2,CAT,SELK,FAM96B,APEX1,PTGES3,EEF1B2,MRFAP1,CRIP1,COX4I1,MGP,HP1BP3,LHFP,TRMT112,LRRC75A-AS1,ZNF706,NEDD8,POLR2J,SKP1,ATP5G3,CALM2,SUMO1,NDUFB2,NDUFA1,NDUFC1,ATP5G2,GSTP1,TMEM230,TOMM7,KRTCAP2,TIMM8B,FIS1,DAD1,LSM3,CLTA,NDUFB10,PAIP2,DCTN3,H2AFZ,S100A6,NHP2,ATP6V1G1,YWHAZ,PRDX1,FXYD1,SSBP1,TXN,EIF5A,PHLDA2,PYURF,ATP5J,DBI,ITGB1,LGALS1,ARPC5,TOMM20,NPM1,TMA7,RABAC1,SPCS1,LDHA,GHITM,PFDN1,BAD,RWDD1,DDX21,PPP1R14B,NDUFB9,POLR2K,PCNP,C14orf2"}], "enrichment_rows": [{"module": "scenic_enrichment", "method": "gprofiler2::gost", "cell_type": "fibroblasts", "direction": "up_in_group1", "n_input_genes": "200", "n_result_terms": "19013", "status": "completed"}], "enrichment_skip_rows": [], "gprofiler_rows": [], "diff_total_rows": 162, "group1_label": "ad", "group2_label": "control", "top_regulons": "assets/figures/scenic/scenic_top_regulons_fibroblasts.png", "heatmap": "assets/figures/scenic/scenic_regulon_activity_heatmap_fibroblasts.png", "top_regulators": "assets/figures/scenic/scenic_top_regulators_fibroblasts.png", "delta_barplot": "assets/figures/scenic/scenic_regulon_delta_barplot_fibroblasts.png", "volcano": "assets/figures/scenic/scenic_regulon_volcano_fibroblasts.png", "enrichment_group1": "assets/figures/scenic_enrichment/scenic_gprofiler_fibroblasts_up_in_group1_dotplot.png", "enrichment_group2": null, "has_top_regulons": true, "has_heatmap": true, "has_top_regulators": true, "has_delta_barplot": true, "has_volcano": true, "has_enrichment_group1": true, "has_enrichment_group2": false, "regulon_summary_download": "assets/tables/scenic/scenic_regulon_summary_fibroblasts.tsv", "aucell_download": "assets/tables/scenic/scenic_aucell_group_summary_fibroblasts.tsv", "adjacency_download": "assets/tables/scenic/scenic_adjacency_summary_fibroblasts.tsv", "diff_filtered_download": "assets/tables/scenic/scenic_regulon_differential_filtered_fibroblasts.tsv", "diff_full_download": "assets/tables/scenic/scenic_regulon_differential_full_fibroblasts.tsv", "target_genes_download": "assets/tables/scenic/scenic_target_gene_sets_fibroblasts.tsv"}, {"cell_type": "keratinocytes", "n_regulons": "215", "n_regulators": "1166", "n_groups": "2", "regulon_rows": [{"cell_type": "keratinocytes", "regulon": "FOSB(+),", "n_targets": "1153", "mean_auc": "0.10486131960269"}, {"cell_type": "keratinocytes", "regulon": "PRDM4(+),", "n_targets": "679", "mean_auc": "0.0757518856091933"}, {"cell_type": "keratinocytes", "regulon": "MAFF(+),", "n_targets": "4193", "mean_auc": "0.0714219130827634"}, {"cell_type": "keratinocytes", "regulon": "THAP1(+),", "n_targets": "1172", "mean_auc": "0.0592827956018747"}, {"cell_type": "keratinocytes", "regulon": "ATF3(+),", "n_targets": "2404", "mean_auc": "0.0578204337268062"}, {"cell_type": "keratinocytes", "regulon": "JUNB(+),", "n_targets": "2256", "mean_auc": "0.0572959158259756"}, {"cell_type": "keratinocytes", "regulon": "HMGA1(+),", "n_targets": "2985", "mean_auc": "0.0535372317964108"}, {"cell_type": "keratinocytes", "regulon": "TCF7L2(+),", "n_targets": "572", "mean_auc": "0.0528365478003501"}, {"cell_type": "keratinocytes", "regulon": "ATF4(+),", "n_targets": "4273", "mean_auc": "0.0512049748964328"}, {"cell_type": "keratinocytes", "regulon": "HES1(+),", "n_targets": "2141", "mean_auc": "0.0511105696102815"}, {"cell_type": "keratinocytes", "regulon": "FOS(+),", "n_targets": "2457", "mean_auc": "0.0509678576513116"}, {"cell_type": "keratinocytes", "regulon": "ILF2(+),", "n_targets": "2193", "mean_auc": "0.0505225718454294"}], "aucell_rows": [{"cell_type": "keratinocytes", "group": "ad", "regulon": "PRDM4(+),", "mean_auc": "0.0985894296500357"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "TCF7L2(+),", "mean_auc": "0.0787042705392874"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "FOSB(+),", "mean_auc": "0.0738281807978778"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "THAP1(+),", "mean_auc": "0.0667634740867064"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "ZNF567(+),", "mean_auc": "0.0563429752066116"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "MAFF(+),", "mean_auc": "0.0544360676003188"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "ZNF124(+),", "mean_auc": "0.0484178201770794"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "GTF3A(+),", "mean_auc": "0.0482973676155494"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "TFAP2B(+),", "mean_auc": "0.0443205908694124"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "FOS(+),", "mean_auc": "0.0370924924516395"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "DLX5(+),", "mean_auc": "0.014284086657824"}, {"cell_type": "keratinocytes", "group": "ad", "regulon": "DLX2(+),", "mean_auc": "0.00996888072645648"}], "adjacency_rows": [{"cell_type": "keratinocytes", "regulator": "YWHAE", "n_targets": "6616", "mean_importance": "1.10917858302726"}, {"cell_type": "keratinocytes", "regulator": "HMGB1", "n_targets": "6171", "mean_importance": "0.703791056767295"}, {"cell_type": "keratinocytes", "regulator": "EEF1D", "n_targets": "5835", "mean_importance": "0.628836573988934"}, {"cell_type": "keratinocytes", "regulator": "RBM3", "n_targets": "5790", "mean_importance": "0.829760390712961"}, {"cell_type": "keratinocytes", "regulator": "UQCRB", "n_targets": "5646", "mean_importance": "0.460827594267041"}, {"cell_type": "keratinocytes", "regulator": "HNRNPH3", "n_targets": "5327", "mean_importance": "0.802142016395616"}, {"cell_type": "keratinocytes", "regulator": "ENO1", "n_targets": "5327", "mean_importance": "0.754069765186439"}, {"cell_type": "keratinocytes", "regulator": "SOD1", "n_targets": "5224", "mean_importance": "0.978184038759805"}, {"cell_type": "keratinocytes", "regulator": "YBX1", "n_targets": "5165", "mean_importance": "0.503989148170559"}, {"cell_type": "keratinocytes", "regulator": "TPI1", "n_targets": "4967", "mean_importance": "0.46188294573068"}, {"cell_type": "keratinocytes", "regulator": "HNRNPC", "n_targets": "4923", "mean_importance": "0.862079156801085"}, {"cell_type": "keratinocytes", "regulator": "RAB7A", "n_targets": "4874", "mean_importance": "0.581225398494819"}], "diff_rows": [{"analysis": "scenic_regulon_diff", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "tf": "FOSB", "regulon": "FOSB(+),", "mean_auc_group1": "0.0738281807978778", "mean_auc_group2": "0.107894322951006", "delta_auc": "-0.0340661421531278", "p_value": "1.22837587412107e-85", "adjusted_p_value": "4.47628496501744e-85", "n_cells_group1": "1980", "n_cells_group2": "20259", "direction": "up_in_group2"}], "target_gene_rows": [{"analysis": "scenic_target_enrichment", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "n_regulons": "1", "n_target_genes": "116", "top_n_targets_per_regulon": "200", "importance_quantile": "0.9", "regulons": "FOSB(+),", "tf_genes": "FOSB", "target_genes": "MAFB,SNAI1,DUSP5,MYLIP,CA13,TRIM69,PPP1R10,TOB2,ZNF296,TMEM255B,BRD2,KLF4,EML2,RHOB,DAG1,ID2,JUN,CDCA5,DNAJB1,HSPA4L,CD83,TCF7,IL11,ZNF552,STARD4,RASD1,AL137077.2,LYN,KLHL15,KRT1,FSCN1,PLEKHG2,ID4,TSPAN13,RND1,HSPA8,MTMR11,PLA2G3,EHBP1,TENT5C,MYCL,NXF1,CDH16,EGR1,POU3F1,AL031775.1,SCGB1D2,TUBB4B,BMP4,HOMER1,RAB29,FAM229B,UACA,SCGB2A2,TBX3,PMAIP1,CBX4,KRT2,FOS,NR4A2,MLKL,SNX27,NUP62,EGR2,WDR74,SYTL4,PFKFB3,EMB,CRYAB,ZNF510,CCNE2,AC021491.1,S100A7A,HSPA2,BZW2,GLCCI1,ROBO1,KCNQ1-AS1,ATF3,SECISBP2,PLK2,TMEM63B,MAN2A1,RIPK1,HSP90AB1,PDE4B,ID3,SLC22A18AS,KRT77,LAG3,ZFP36L1,PYCARD-AS1,CHL1,DSG1,DEFB4A,ITGAM,PITHD1,RDH10,POLR2A,MCM2,EGLN3,LMO4,ACOT8,MTR,ZNF596,ZNF525,TGM5,HBEGF,AC008393.1,CBX8,KRT10,ID1,SLC16A1,ARRDC2,UBQLN4,GSTT2B"}], "enrichment_rows": [{"module": "scenic_enrichment", "method": "gprofiler2::gost", "cell_type": "keratinocytes", "direction": "up_in_group2", "n_input_genes": "116", "n_result_terms": "16693", "status": "completed"}], "enrichment_skip_rows": [], "gprofiler_rows": [], "diff_total_rows": 215, "group1_label": "ad", "group2_label": "control", "top_regulons": "assets/figures/scenic/scenic_top_regulons_keratinocytes.png", "heatmap": "assets/figures/scenic/scenic_regulon_activity_heatmap_keratinocytes.png", "top_regulators": "assets/figures/scenic/scenic_top_regulators_keratinocytes.png", "delta_barplot": "assets/figures/scenic/scenic_regulon_delta_barplot_keratinocytes.png", "volcano": "assets/figures/scenic/scenic_regulon_volcano_keratinocytes.png", "enrichment_group1": null, "enrichment_group2": "assets/figures/scenic_enrichment/scenic_gprofiler_keratinocytes_up_in_group2_dotplot.png", "has_top_regulons": true, "has_heatmap": true, "has_top_regulators": true, "has_delta_barplot": true, "has_volcano": true, "has_enrichment_group1": false, "has_enrichment_group2": true, "regulon_summary_download": "assets/tables/scenic/scenic_regulon_summary_keratinocytes.tsv", "aucell_download": "assets/tables/scenic/scenic_aucell_group_summary_keratinocytes.tsv", "adjacency_download": "assets/tables/scenic/scenic_adjacency_summary_keratinocytes.tsv", "diff_filtered_download": "assets/tables/scenic/scenic_regulon_differential_filtered_keratinocytes.tsv", "diff_full_download": "assets/tables/scenic/scenic_regulon_differential_full_keratinocytes.tsv", "target_genes_download": "assets/tables/scenic/scenic_target_gene_sets_keratinocytes.tsv"}, {"cell_type": "tcell", "n_regulons": "157", "n_regulators": "837", "n_groups": "2", "regulon_rows": [{"cell_type": "tcell", "regulon": "NR3C1(+),", "n_targets": "1770", "mean_auc": "0.0998494216804306"}, {"cell_type": "tcell", "regulon": "JUNB(+),", "n_targets": "3878", "mean_auc": "0.0676143206040228"}, {"cell_type": "tcell", "regulon": "JUND(+),", "n_targets": "2232", "mean_auc": "0.0488503423719153"}, {"cell_type": "tcell", "regulon": "IKZF1(+),", "n_targets": "1453", "mean_auc": "0.0479187911823375"}, {"cell_type": "tcell", "regulon": "POU3F1(+),", "n_targets": "354", "mean_auc": "0.0476388180523138"}, {"cell_type": "tcell", "regulon": "CREM(+),", "n_targets": "1098", "mean_auc": "0.0390291235842381"}, {"cell_type": "tcell", "regulon": "HMGA1(+),", "n_targets": "644", "mean_auc": "0.0385471285853426"}, {"cell_type": "tcell", "regulon": "FOS(+),", "n_targets": "2657", "mean_auc": "0.0385006889185829"}, {"cell_type": "tcell", "regulon": "IRF7(+),", "n_targets": "662", "mean_auc": "0.0355990757023999"}, {"cell_type": "tcell", "regulon": "XBP1(+),", "n_targets": "1459", "mean_auc": "0.0352026406744931"}, {"cell_type": "tcell", "regulon": "JUN(+),", "n_targets": "2301", "mean_auc": "0.0333549025041438"}, {"cell_type": "tcell", "regulon": "ETS1(+),", "n_targets": "2428", "mean_auc": "0.0328355146330166"}], "aucell_rows": [{"cell_type": "tcell", "group": "ad", "regulon": "NR3C1(+),", "mean_auc": "0.113360282251685"}, {"cell_type": "tcell", "group": "ad", "regulon": "IKZF1(+),", "mean_auc": "0.0493496573813316"}, {"cell_type": "tcell", "group": "ad", "regulon": "POU3F1(+),", "mean_auc": "0.0360480512134924"}, {"cell_type": "tcell", "group": "ad", "regulon": "HMGA1(+),", "mean_auc": "0.0291241140081638"}, {"cell_type": "tcell", "group": "ad", "regulon": "REL(+),", "mean_auc": "0.0264780374226076"}, {"cell_type": "tcell", "group": "ad", "regulon": "PURA(+),", "mean_auc": "0.0220369374215528"}, {"cell_type": "tcell", "group": "ad", "regulon": "NCOA1(+),", "mean_auc": "0.0206570861265431"}, {"cell_type": "tcell", "group": "ad", "regulon": "USF2(+),", "mean_auc": "0.0195956475651046"}, {"cell_type": "tcell", "group": "ad", "regulon": "BPTF(+),", "mean_auc": "0.0190152042527608"}, {"cell_type": "tcell", "group": "ad", "regulon": "SMAD3(+),", "mean_auc": "0.0185340834379296"}, {"cell_type": "tcell", "group": "ad", "regulon": "FOXN2(+),", "mean_auc": "0.0172511312217195"}, {"cell_type": "tcell", "group": "ad", "regulon": "ZBTB40(+),", "mean_auc": "0.0162716243032985"}], "adjacency_rows": [{"cell_type": "tcell", "regulator": "EEF1D", "n_targets": "4416", "mean_importance": "0.438012997035579"}, {"cell_type": "tcell", "regulator": "ANXA1", "n_targets": "4324", "mean_importance": "0.351414023255918"}, {"cell_type": "tcell", "regulator": "HMGB1", "n_targets": "4321", "mean_importance": "0.262120953574549"}, {"cell_type": "tcell", "regulator": "UBB", "n_targets": "4157", "mean_importance": "0.344647960959886"}, {"cell_type": "tcell", "regulator": "JUNB", "n_targets": "3878", "mean_importance": "0.32481092719216"}, {"cell_type": "tcell", "regulator": "YBX1", "n_targets": "3694", "mean_importance": "0.681982081378205"}, {"cell_type": "tcell", "regulator": "KLF6", "n_targets": "3611", "mean_importance": "0.262592218880316"}, {"cell_type": "tcell", "regulator": "HNRNPA1", "n_targets": "3083", "mean_importance": "0.469036325111014"}, {"cell_type": "tcell", "regulator": "RAN", "n_targets": "2972", "mean_importance": "0.598832013215985"}, {"cell_type": "tcell", "regulator": "ID2", "n_targets": "2895", "mean_importance": "0.262017631481446"}, {"cell_type": "tcell", "regulator": "TPI1", "n_targets": "2887", "mean_importance": "0.391201404357368"}, {"cell_type": "tcell", "regulator": "ENO1", "n_targets": "2820", "mean_importance": "0.376439754167822"}], "diff_rows": [], "target_gene_rows": [], "enrichment_rows": [], "enrichment_skip_rows": [{"module": "scenic_enrichment", "cell_type": "tcell", "direction": "NA", "method": "gprofiler2::gost", "reason": "no SCENIC target gene sets available"}], "gprofiler_rows": [], "diff_total_rows": 157, "group1_label": "ad", "group2_label": "control", "top_regulons": "assets/figures/scenic/scenic_top_regulons_tcell.png", "heatmap": "assets/figures/scenic/scenic_regulon_activity_heatmap_tcell.png", "top_regulators": "assets/figures/scenic/scenic_top_regulators_tcell.png", "delta_barplot": null, "volcano": "assets/figures/scenic/scenic_regulon_volcano_tcell.png", "enrichment_group1": null, "enrichment_group2": null, "has_top_regulons": true, "has_heatmap": true, "has_top_regulators": true, "has_delta_barplot": false, "has_volcano": true, "has_enrichment_group1": false, "has_enrichment_group2": false, "regulon_summary_download": "assets/tables/scenic/scenic_regulon_summary_tcell.tsv", "aucell_download": "assets/tables/scenic/scenic_aucell_group_summary_tcell.tsv", "adjacency_download": "assets/tables/scenic/scenic_adjacency_summary_tcell.tsv", "diff_filtered_download": null, "diff_full_download": "assets/tables/scenic/scenic_regulon_differential_full_tcell.tsv", "target_genes_download": null}];
+
+          function renderScenicTable(rows, columns) {
+            if (!rows.length) {
+              return '<p class="small">No rows available for this panel.</p>';
+            }
+            const head = '<div class="table-scroll"><table><thead><tr>' + columns.map((col) => `<th>${col.label}</th>`).join('') + '</tr></thead><tbody>';
+            const body = rows.map((row) => '<tr>' + columns.map((col) => `<td>${formatDisplayValue(row[col.key], col.key)}</td>`).join('') + '</tr>').join('');
+            return head + body + '</tbody></table></div>';
+          }
+
+          function renderScenicPanel(cellType) {
+            const panel = scenicPanels.find((item) => item.cell_type === cellType) || scenicPanels[0];
+            const regulonFigureBlock = panel.has_top_regulons ? `
+                <article class="card figure">
+                  <img src="${panel.top_regulons}" alt="Top SCENIC regulons for ${panel.cell_type}" />
+                  <div class="figure-meta">
+                    <h2>Top regulons</h2>
+                    <p>Highest-scoring regulons ranked within the selected cell type.</p>
+                  </div>
+                </article>
+            ` : `
+                <article class="card">
+                  <h2>Top regulons</h2>
+                  <p class="small">No top regulon figure is available for this cell type in this run.</p>
+                </article>
+            `;
+            const heatmapBlock = panel.has_heatmap ? `
+                <article class="card figure">
+                  <img src="${panel.heatmap}" alt="SCENIC regulon activity heatmap for ${panel.cell_type}" />
+                  <div class="figure-meta">
+                    <h2>Regulon activity by group</h2>
+                    <p>AUCell-based heatmap summarizing group-level regulon activity patterns.</p>
+                  </div>
+                </article>
+            ` : `
+                <article class="card">
+                  <h2>Regulon activity by group</h2>
+                  <p class="small">No regulon activity heatmap is available for this cell type in this run.</p>
+                </article>
+            `;
+            const regulatorBlock = panel.has_top_regulators ? `
+                <article class="card figure">
+                  <img src="${panel.top_regulators}" alt="Top SCENIC regulators for ${panel.cell_type}" />
+                  <div class="figure-meta">
+                    <h2>Top regulators</h2>
+                    <p>Connectivity summary ranked by target count within the inferred network.</p>
+                  </div>
+                </article>
+            ` : `
+                <article class="card">
+                  <h2>Top regulators</h2>
+                  <p class="small">No top regulator figure is available for this cell type in this run.</p>
+                </article>
+            `;
+            const deltaBlock = panel.has_delta_barplot ? `
+                <article class="card figure">
+                  <img src="${panel.delta_barplot}" alt="SCENIC regulon delta summary for ${panel.cell_type}" />
+                  <div class="figure-meta">
+                    <h2>Differential regulon shifts</h2>
+                    <p>Per-regulon activity deltas between the two detected groups for this cell type.</p>
+                  </div>
+                </article>
+            ` : `
+                <article class="card">
+                  <h2>Differential regulon shifts</h2>
+                  <p class="small">No regulon delta barplot is available for this cell type in this run.</p>
+                </article>
+            `;
+            const volcanoBlock = panel.has_volcano ? `
+                <article class="card figure">
+                  <img src="${panel.volcano}" alt="SCENIC regulon differential volcano for ${panel.cell_type}" />
+                  <div class="figure-meta">
+                    <h2>Differential regulon volcano</h2>
+                    <p>Significance and effect-size summary for regulon activity differences.</p>
+                  </div>
+                </article>
+            ` : `
+                <article class="card">
+                  <h2>Differential regulon volcano</h2>
+                  <p class="small">No differential regulon volcano figure is available for this cell type in this run.</p>
+                </article>
+            `;
+            const enrichmentGroup1Block = panel.has_enrichment_group1 ? `
+                <article class="card figure">
+                  <img src="${panel.enrichment_group1}" alt="SCENIC enrichment for ${panel.cell_type} up in group 1" />
+                  <div class="figure-meta">
+                    <h2>${panel.group1_label}-higher regulons</h2>
+                    <p>g:Profiler enrichment for regulon target programs prioritized in this direction.</p>
+                  </div>
+                </article>
+            ` : `
+                <article class="card">
+                  <h2>${panel.group1_label}-higher regulons</h2>
+                  <p class="small">No enrichment dotplot is available for this cell type in this direction.</p>
+                </article>
+            `;
+            const enrichmentGroup2Block = panel.has_enrichment_group2 ? `
+                <article class="card figure">
+                  <img src="${panel.enrichment_group2}" alt="SCENIC enrichment for ${panel.cell_type} up in group 2" />
+                  <div class="figure-meta">
+                    <h2>${panel.group2_label}-higher regulons</h2>
+                    <p>g:Profiler enrichment for regulon target programs prioritized in this direction.</p>
+                  </div>
+                </article>
+            ` : `
+                <article class="card">
+                  <h2>${panel.group2_label}-higher regulons</h2>
+                  <p class="small">No enrichment dotplot is available for this cell type in this direction.</p>
+                </article>
+            `;
+            const skippedEnrichmentBlock = panel.enrichment_skip_rows.length ? `
+                <article class="card">
+                  <h2>Skipped enrichment calls</h2>
+                  ${renderScenicTable(panel.enrichment_skip_rows, [
+                    { key: 'direction', label: 'Direction' },
+                    { key: 'method', label: 'Method' },
+                    { key: 'reason', label: 'Reason' },
+                  ])}
+                </article>
+            ` : '';
+            const enrichmentSummaryClass = panel.enrichment_skip_rows.length ? 'card' : 'card card-span-2';
+            document.getElementById('scenic-panel').innerHTML = `
+              <div class="grid cols-3">
+                <article class="card">
+                  <span class="metric-label">Regulons</span>
+                  <span class="metric-value">${Number(panel.n_regulons || 0).toLocaleString()}</span>
+                  <span class="metric-note">Imported for ${panel.cell_type}</span>
+                </article>
+                <article class="card">
+                  <span class="metric-label">Regulators</span>
+                  <span class="metric-value">${Number(panel.n_regulators || 0).toLocaleString()}</span>
+                  <span class="metric-note">Distinct regulators in adjacency summary</span>
+                </article>
+                <article class="card">
+                  <span class="metric-label">Groups summarized</span>
+                  <span class="metric-value">${Number(panel.n_groups || 0).toLocaleString()}</span>
+                  <span class="metric-note">Observed in AUCell group summary</span>
+                </article>
+              </div>
+              <section class="section-divider">
+                <h2>Landscape</h2>
+                <p>Start with the overall regulon landscape for the selected cell type before moving into between-group contrasts.</p>
+              </section>
+              <div class="grid cols-3">
+                ${regulonFigureBlock}
+                ${heatmapBlock}
+                ${regulatorBlock}
+              </div>
+              <div class="grid cols-2">
+                <article class="card">
+                  <h2>Top regulon summary</h2>
+                  ${renderScenicTable(panel.regulon_rows, [
+                    { key: 'regulon', label: 'Regulon' },
+                    { key: 'n_targets', label: 'Targets' },
+                    { key: 'mean_auc', label: 'Mean AUC' },
+                  ])}
+                </article>
+                <article class="card">
+                  <h2>AUCell group summary</h2>
+                  ${renderScenicTable(panel.aucell_rows, [
+                    { key: 'group', label: 'Group' },
+                    { key: 'regulon', label: 'Regulon' },
+                    { key: 'mean_auc', label: 'Mean AUC' },
+                  ])}
+                </article>
+              </div>
+              <article class="card">
+                <h2>Adjacency summary</h2>
+                ${renderScenicTable(panel.adjacency_rows, [
+                  { key: 'regulator', label: 'Regulator' },
+                  { key: 'n_targets', label: 'Targets' },
+                  { key: 'mean_importance', label: 'Mean importance' },
+                ])}
+              </article>
+              <section class="section-divider">
+                <h2>Differential activity</h2>
+                <p>Then inspect which regulons shift between the two groups and how large those changes are.</p>
+              </section>
+              <div class="grid cols-2">
+                ${deltaBlock}
+                ${volcanoBlock}
+              </div>
+              <div class="grid cols-2">
+                <article class="card">
+                  <h2>Differential regulon table</h2>
+                  <p class="table-caption">Showing the top ${panel.diff_rows.length} regulons ranked by absolute activity shift. Full differential rows for this cell type: ${Number(panel.diff_total_rows || 0).toLocaleString()}.</p>
+                  ${renderScenicTable(panel.diff_rows, [
+                    { key: 'tf', label: 'TF' },
+                    { key: 'delta_auc', label: 'Delta AUC' },
+                    { key: 'adjusted_p_value', label: 'Adj. p' },
+                    { key: 'direction', label: 'Direction' },
+                  ])}
+                </article>
+                <article class="card">
+                  <h2>Target gene set summary</h2>
+                  ${renderScenicTable(panel.target_gene_rows, [
+                    { key: 'direction', label: 'Direction' },
+                    { key: 'n_regulons', label: 'Regulons' },
+                    { key: 'n_target_genes', label: 'Target genes' },
+                    { key: 'group1', label: 'Group 1' },
+                    { key: 'group2', label: 'Group 2' },
+                  ])}
+                </article>
+              </div>
+              <section class="section-divider">
+                <h2>Enrichment</h2>
+                <p>Finally move from shifted regulons into the pathway-level interpretation and any skipped enrichment calls.</p>
+              </section>
+              <div class="grid cols-2">
+                ${enrichmentGroup1Block}
+                ${enrichmentGroup2Block}
+              </div>
+              <div class="grid cols-2">
+                <article class="${enrichmentSummaryClass}">
+                  <h2>Enrichment run summary</h2>
+                  ${renderScenicTable(panel.enrichment_rows, [
+                    { key: 'direction', label: 'Direction' },
+                    { key: 'n_input_genes', label: 'Input genes' },
+                    { key: 'n_result_terms', label: 'Result terms' },
+                    { key: 'status', label: 'Status' },
+                  ])}
+                </article>
+                ${skippedEnrichmentBlock}
+              </div>
+              <article class="card">
+                <h2>Top enrichment terms</h2>
+                ${renderScenicTable(panel.gprofiler_rows, [
+                  { key: 'direction', label: 'Direction' },
+                  { key: 'source', label: 'Source' },
+                  { key: 'term_name', label: 'Term' },
+                  { key: 'adjusted_p_value', label: 'Adj. p' },
+                  { key: 'intersection_size', label: 'Hits' },
+                ])}
+              </article>
+              <div class="card">
+                <h2>Downloads</h2>
+                <p><a href="assets/tables/scenic/scenic_regulon_summary_combined.tsv">Combined regulon summary</a> · <a href="assets/tables/scenic/scenic_aucell_group_summary.tsv">AUCell group summary</a> · <a href="assets/tables/scenic/scenic_adjacency_summary.tsv">Adjacency summary</a> · <a href="assets/tables/scenic/scenic_import_manifest.tsv">Import manifest</a> · <a href="assets/tables/scenic/scenic_regulon_differential_filtered.tsv">Differential regulon table</a> · <a href="assets/tables/scenic/scenic_regulon_differential_full.tsv">Full differential table</a> · <a href="assets/tables/scenic/scenic_target_gene_sets.tsv">Target gene sets</a> · <a href="assets/tables/enrichment/scenic/scenic_gprofiler.tsv">Enrichment table</a> · <a href="assets/metadata/scenic_enrichment_run_summary.tsv">Enrichment summary</a> · <a href="assets/metadata/scenic_enrichment_skips.tsv">Enrichment skips</a></p>
+                <p class="small" style="margin-top:12px;">Selected cell type downloads: ${[
+                  panel.regulon_summary_download ? `<a href="${panel.regulon_summary_download}">Regulon summary</a>` : null,
+                  panel.aucell_download ? `<a href="${panel.aucell_download}">AUCell summary</a>` : null,
+                  panel.adjacency_download ? `<a href="${panel.adjacency_download}">Adjacency summary</a>` : null,
+                  panel.diff_filtered_download ? `<a href="${panel.diff_filtered_download}">Filtered diff</a>` : null,
+                  panel.diff_full_download ? `<a href="${panel.diff_full_download}">Full diff</a>` : null,
+                  panel.target_genes_download ? `<a href="${panel.target_genes_download}">Target gene sets</a>` : null,
+                ].filter(Boolean).join(' · ') || 'No cell-type-specific downloads detected.'}</p>
+              </div>
+            `;
+          }
+
+          const scenicSelect = document.getElementById('scenic-celltype');
+          scenicSelect.addEventListener('change', (event) => renderScenicPanel(event.target.value));
+          renderScenicPanel(scenicSelect.value);
+        </script>
+        
+  </div>
+</body>
+</html>

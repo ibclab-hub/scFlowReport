@@ -1,0 +1,16 @@
+input_source: /opt/scflowreport_output/intermediate/object_v4compatible.rds
+project_name: Skin
+species: human
+assay: RNA
+cells: 42816
+features: 26870
+celltype_col: Annot
+requested_celltypes: ALL
+group_col: DISEASES
+sample_col: orig.ident
+n_celltypes: 4
+n_groups: 2
+n_samples: 28
+comparison_name: AtopicDermatitis vs Control
+group1: ad
+group2: control

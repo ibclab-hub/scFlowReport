@@ -1,0 +1,5 @@
+cell_type	status	reason	n_genes	n_samples_used
+dccell	completed	completed	5847	22
+fibroblasts	completed	completed	9095	19
+keratinocytes	completed	completed	11014	28
+tcell	completed	completed	5288	23

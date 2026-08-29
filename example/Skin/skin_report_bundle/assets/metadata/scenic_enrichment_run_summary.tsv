@@ -1,0 +1,5 @@
+module	method	cell_type	direction	n_input_genes	n_result_terms	status
+scenic_enrichment	gprofiler2::gost	dccell	up_in_group1	566	26344	completed
+scenic_enrichment	gprofiler2::gost	dccell	up_in_group2	258	19645	completed
+scenic_enrichment	gprofiler2::gost	fibroblasts	up_in_group1	200	19013	completed
+scenic_enrichment	gprofiler2::gost	keratinocytes	up_in_group2	116	16693	completed

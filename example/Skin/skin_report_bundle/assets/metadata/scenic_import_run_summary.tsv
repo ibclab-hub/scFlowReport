@@ -1,0 +1,5 @@
+cell_type	scenic_cell_type	status	has_regulon_summary	has_aucell_matrix	has_adjacencies	n_regulons	n_regulators	n_diff_regulons
+dccell	dccell	ready	TRUE	TRUE	TRUE	221	1191	6
+fibroblasts	fibroblasts	ready	TRUE	TRUE	TRUE	162	920	1
+keratinocytes	keratinocytes	ready	TRUE	TRUE	TRUE	215	1166	1
+tcell	tcell	ready	TRUE	TRUE	TRUE	157	837	0

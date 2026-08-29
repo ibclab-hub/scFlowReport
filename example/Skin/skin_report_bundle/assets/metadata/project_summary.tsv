@@ -1,0 +1,2 @@
+project_name	species	assay	seurat_cells_total	seurat_features_total	comparison_name	comparison_cells_total	celltype_scope	n_groups_in_comparison	n_celltypes_in_comparison	n_samples_in_comparison
+Skin	human	RNA	42816	26870	AtopicDermatitis vs Control	42816	ALL	2	4	28

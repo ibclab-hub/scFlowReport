@@ -1,0 +1,5 @@
+cell_type	n_cells_group1	n_cells_group2	n_samples_group1	n_samples_group2	deg_eligible	pseudobulk_eligible	deg_reason	pseudobulk_reason
+dccell	1228	1556	7	15	TRUE	TRUE	eligible	eligible
+fibroblasts	5446	6944	8	11	TRUE	TRUE	eligible	eligible
+keratinocytes	1980	20259	9	19	TRUE	TRUE	eligible	eligible
+tcell	2288	3115	9	14	TRUE	TRUE	eligible	eligible

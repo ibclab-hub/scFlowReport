@@ -1,0 +1,5 @@
+cell_type	module	reason
+dccell	pseudobulk_edger	not_skipped
+fibroblasts	pseudobulk_edger	not_skipped
+keratinocytes	pseudobulk_edger	not_skipped
+tcell	pseudobulk_edger	not_skipped

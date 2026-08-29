@@ -1,0 +1,5 @@
+cell_type	module	reason
+dccell	deg_findmarkers	not_skipped
+fibroblasts	deg_findmarkers	not_skipped
+keratinocytes	deg_findmarkers	not_skipped
+tcell	deg_findmarkers	not_skipped

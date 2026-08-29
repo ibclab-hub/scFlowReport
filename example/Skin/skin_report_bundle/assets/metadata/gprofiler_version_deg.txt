@@ -1,0 +1,117 @@
+module: deg
+organism: hsapiens
+captured_at: 2026-08-28 18:08:25 UTC
+
+status: ok
+
+$biomart
+[1] "Ensembl"
+
+$biomart_version
+[1] "114"
+
+$display_name
+[1] "Human"
+
+$genebuild
+[1] "GRCh38.p14"
+
+$gprofiler_version
+[1] "e114_eg62_p19_27110d83"
+
+$organism
+[1] "hsapiens"
+
+$sources
+$sources$CORUM
+$sources$CORUM$name
+[1] "CORUM protein complexes"
+
+$sources$CORUM$version
+[1] "28.11.2022 Corum 4.1"
+
+
+$sources$`GO:BP`
+$sources$`GO:BP`$name
+[1] "biological process"
+
+$sources$`GO:BP`$version
+[1] "annotations: BioMart\nclasses: releases/2026-01-23"
+
+
+$sources$`GO:CC`
+$sources$`GO:CC`$name
+[1] "cellular component"
+
+$sources$`GO:CC`$version
+[1] "annotations: BioMart\nclasses: releases/2026-01-23"
+
+
+$sources$`GO:MF`
+$sources$`GO:MF`$name
+[1] "molecular function"
+
+$sources$`GO:MF`$version
+[1] "annotations: BioMart\nclasses: releases/2026-01-23"
+
+
+$sources$HP
+$sources$HP$name
+[1] "Human Phenotype Ontology"
+
+$sources$HP$version
+[1] "annotations: 03.2026\nclasses: None"
+
+
+$sources$HPA
+$sources$HPA$name
+[1] "Human Protein Atlas"
+
+$sources$HPA$version
+[1] "annotations: HPA website: 25-11-06\nclasses: script: 26-01-20"
+
+
+$sources$KEGG
+$sources$KEGG$name
+[1] "Kyoto Encyclopedia of Genes and Genomes"
+
+$sources$KEGG$version
+[1] "KEGG FTP Release 2026-03-15"
+
+
+$sources$MIRNA
+$sources$MIRNA$name
+[1] "miRTarBase"
+
+$sources$MIRNA$version
+[1] "Release 10.0"
+
+
+$sources$REAC
+$sources$REAC$name
+[1] "Reactome"
+
+$sources$REAC$version
+[1] "annotations: BioMart\nclasses: 2026-3-20"
+
+
+$sources$TF
+$sources$TF$name
+[1] "Transfac"
+
+$sources$TF$version
+[1] "annotations: TRANSFAC Release 2025.2\nclasses: v2"
+
+
+$sources$WP
+$sources$WP$name
+[1] "WikiPathways"
+
+$sources$WP$version
+[1] "20260310"
+
+
+
+$taxonomy_id
+[1] "9606"
+

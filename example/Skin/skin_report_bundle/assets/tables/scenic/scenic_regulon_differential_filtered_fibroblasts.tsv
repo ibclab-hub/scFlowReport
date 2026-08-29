@@ -1,0 +1,2 @@
+analysis	comparison	cell_type	group1	group2	tf	regulon	mean_auc_group1	mean_auc_group2	delta_auc	p_value	adjusted_p_value	n_cells_group1	n_cells_group2	direction
+scenic_regulon_diff	AtopicDermatitis vs Control	fibroblasts	ad	control	YBX1	YBX1(+),	0.221197733592152	0.179825172463841	0.0413725611283109	1.66369159583583e-69	2.45016398659458e-68	5446	6944	up_in_group1

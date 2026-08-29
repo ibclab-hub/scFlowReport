@@ -1,0 +1,7 @@
+analysis	comparison	cell_type	group1	group2	tf	regulon	mean_auc_group1	mean_auc_group2	delta_auc	p_value	adjusted_p_value	n_cells_group1	n_cells_group2	direction
+scenic_regulon_diff	AtopicDermatitis vs Control	dccell	ad	control	ATF4	ATF4(+),	0.0197151176918407	0.0692794669503295	-0.0495643492584888	2.79281902863468e-236	3.08606502664132e-234	1228	1556	up_in_group2
+scenic_regulon_diff	AtopicDermatitis vs Control	dccell	ad	control	NR6A1	NR6A1(+),	0.022579807835604	0.0690066251271453	-0.0464268172915413	1.46840804954279e-236	3.08606502664132e-234	1228	1556	up_in_group2
+scenic_regulon_diff	AtopicDermatitis vs Control	dccell	ad	control	MAFB	MAFB(+),	0.0425999815751826	0.0117298030005744	0.0308701785746082	1.02103324741199e-217	5.64120869195124e-216	1228	1556	up_in_group1
+scenic_regulon_diff	AtopicDermatitis vs Control	dccell	ad	control	FOS	FOS(+),	0.052512982337792	0.0217846380303593	0.0307283443074328	3.86063759982194e-209	1.42200151593442e-207	1228	1556	up_in_group1
+scenic_regulon_diff	AtopicDermatitis vs Control	dccell	ad	control	CEBPB	CEBPB(+),	0.0531600018793694	0.0226996502882688	0.0304603515911006	1.06490018735115e-179	2.61492157116228e-178	1228	1556	up_in_group1
+scenic_regulon_diff	AtopicDermatitis vs Control	dccell	ad	control	MAF	MAF(+),	0.0807764956628085	0.0167289971306051	0.0640474985322034	8.05040855043924e-86	5.73916222466798e-85	1228	1556	up_in_group1

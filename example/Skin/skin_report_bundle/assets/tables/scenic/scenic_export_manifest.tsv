@@ -1,0 +1,5 @@
+cell_type	scenic_cell_type	n_cells	n_genes	min_cells_threshold	min_fraction	output_file
+dccell	dccell	2784	12235	28	0.01	/opt/scflowreport_output/scenic/SCENIC_input/dccell_exprMat.csv
+fibroblasts	fibroblasts	12390	9482	124	0.01	/opt/scflowreport_output/scenic/SCENIC_input/fibroblasts_exprMat.csv
+keratinocytes	keratinocytes	22239	11887	223	0.01	/opt/scflowreport_output/scenic/SCENIC_input/keratinocytes_exprMat.csv
+tcell	tcell	5403	8849	55	0.01	/opt/scflowreport_output/scenic/SCENIC_input/tcell_exprMat.csv

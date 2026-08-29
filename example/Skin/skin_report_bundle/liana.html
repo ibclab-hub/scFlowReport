@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIANA results</title>
+  <style>
+    :root {
+      --bg: #f5f1eb;
+      --panel: #fffdfa;
+      --panel-2: #f8f3ec;
+      --ink: #1f2937;
+      --muted: #667085;
+      --line: #e6ded1;
+      --accent: #155e75;
+      --accent-soft: #d5edf3;
+      --warm: #9a3412;
+      --ok: #166534;
+      --warn: #92400e;
+      --preview: #7c2d12;
+      --shadow: 0 18px 44px rgba(49, 32, 16, 0.08);
+      --radius: 22px;
+      --radius-sm: 16px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(21, 94, 117, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(154, 52, 18, 0.08), transparent 22%),
+        linear-gradient(180deg, #f7f4ef 0%, #f1ebe3 100%);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .shell {
+      width: min(1240px, calc(100% - 32px));
+      margin: 24px auto 48px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 253, 250, 0.92);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 14px;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #0f766e);
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-link {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+    .nav-link.active {
+      color: var(--panel);
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+      box-shadow: 0 10px 24px rgba(21, 94, 117, 0.18);
+    }
+    .nav-link.disabled {
+      color: #98a2b3;
+      background: rgba(238, 242, 246, 0.82);
+      border-color: #e5e7eb;
+      pointer-events: none;
+      cursor: default;
+      box-shadow: none;
+    }
+    .hero {
+      margin-top: 18px;
+      padding: 36px;
+      border-radius: 32px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(252, 247, 240, 0.96)),
+        repeating-linear-gradient(90deg, rgba(31, 41, 55, 0.02) 0, rgba(31, 41, 55, 0.02) 1px, transparent 1px, transparent 18px);
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h1, h2, h3 {
+      font-family: var(--serif);
+      letter-spacing: -0.02em;
+    }
+    h1 {
+      margin: 16px 0 12px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 0.98;
+      max-width: 900px;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+    .page-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #f0d7cc;
+      background: #fff5ef;
+      color: var(--preview);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 250, 0.88);
+      box-shadow: var(--shadow);
+    }
+    .card-span-2 {
+      grid-column: span 2;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .metric-value {
+      display: block;
+      margin-top: 8px;
+      font-size: 32px;
+      font-family: var(--serif);
+      font-weight: 700;
+    }
+    .metric-note {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 132px;
+      padding: 10px 16px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .status.ready {
+      background: #eaf8ef;
+      color: var(--ok);
+    }
+    .status.preview {
+      background: #fff1e7;
+      color: var(--warn);
+    }
+    .status.unavailable {
+      background: #eef2f6;
+      color: #475467;
+    }
+    .module-item.is-disabled {
+      opacity: 0.82;
+    }
+    .module-item.is-disabled h3 {
+      color: var(--ink);
+    }
+    .module-item-link.is-disabled {
+      pointer-events: none;
+      cursor: default;
+      text-decoration: none;
+      color: inherit;
+    }
+    .module-item-link.is-disabled:hover .module-item {
+      border-color: var(--line);
+      box-shadow: none;
+      transform: none;
+    }
+    .module-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .module-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+    .module-item h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .module-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 520px;
+    }
+    .module-item-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+    .module-item-link:hover {
+      text-decoration: none;
+    }
+    .module-item-link:hover .module-item {
+      border-color: #d5c8b5;
+      box-shadow: 0 14px 28px rgba(49, 32, 16, 0.08);
+      transform: translateY(-1px);
+    }
+    .module-item-link h3 {
+      color: var(--accent);
+    }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .subnav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 250, 0.9);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+    .subnav-link.active {
+      color: var(--panel);
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(21, 94, 117, 0.18);
+    }
+    .figure {
+      overflow: hidden;
+      padding: 0;
+    }
+    .figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+    }
+    .figure-meta {
+      padding: 18px 20px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .section-divider {
+      margin: 26px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .section-divider h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+    .section-divider p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 760px;
+    }
+    .selector-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .stack {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    select {
+      appearance: none;
+      min-width: 220px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--panel);
+    }
+    .table-scroll table {
+      min-width: 100%;
+      margin: 0;
+    }
+    .table-caption {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .plot-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      max-width: 100%;
+      max-height: 460px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .plot-frame img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 430px;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+    .figure-disclosure summary {
+      font-size: 20px;
+    }
+    details.disclosure {
+      padding: 0;
+      overflow: hidden;
+    }
+    details.disclosure[open] {
+      padding-bottom: 22px;
+    }
+    details.disclosure summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px;
+      cursor: pointer;
+      list-style: none;
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    details.disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+    .summary-note {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .disclosure-body {
+      padding: 0 22px;
+    }
+    .mono {
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .download-groups {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .download-subgroup + .download-subgroup {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .download-subgroup h3 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .download-subsections {
+      display: grid;
+      gap: 2px;
+    }
+    .nested-disclosure {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      overflow: visible;
+    }
+    .nested-disclosure summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      cursor: pointer;
+      list-style: none;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .nested-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+    .nested-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nested-label::before {
+      content: "▶";
+      font-size: 9px;
+      color: var(--muted);
+      transform: translateY(-1px);
+    }
+    .nested-disclosure .summary-note {
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+    .nested-disclosure[open] .nested-label::before {
+      content: "▼";
+    }
+    .nested-disclosure-body {
+      padding: 0 0 6px 16px;
+    }
+    .download-groups ul {
+      margin: 14px 0 0;
+      padding-left: 18px;
+    }
+    .download-groups li {
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+    .bars {
+      display: grid;
+      gap: 12px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 54px;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .track {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e8e0d5;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+    }
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    @media (max-width: 980px) {
+      .grid.cols-4, .grid.cols-3, .grid.cols-2, .split {
+        grid-template-columns: 1fr;
+      }
+      .card-span-2 {
+        grid-column: auto;
+      }
+      .topbar {
+        border-radius: 28px;
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+  </style>
+  <script>
+  function toFiniteNumber(value) {
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : null;
+  }
+
+  function formatDisplayValue(value, key = '') {
+    if (value === null || value === undefined || value === '') {
+      return '';
+    }
+    const keyText = String(key || '').toLowerCase();
+    const numeric = toFiniteNumber(value);
+    if (numeric === null) {
+      return String(value);
+    }
+
+    if (
+      keyText.includes('adjusted_p') ||
+      keyText.includes('p_value') ||
+      keyText === 'pval' ||
+      keyText.includes('qvalue') ||
+      keyText.includes('fdr')
+    ) {
+      if (numeric === 0) {
+        return '0';
+      }
+      if (Math.abs(numeric) < 0.01 || Math.abs(numeric) >= 1000) {
+        return numeric.toExponential(2);
+      }
+      return numeric.toFixed(2);
+    }
+
+    if (
+      keyText.startsWith('n_') ||
+      keyText.endsWith('_count') ||
+      keyText.includes('cells') ||
+      keyText.includes('count') ||
+      keyText.includes('size') ||
+      keyText.includes('rank')
+    ) {
+      if (Number.isInteger(numeric)) {
+        return numeric.toLocaleString();
+      }
+      return numeric.toFixed(2);
+    }
+
+    if (Number.isInteger(numeric)) {
+      return numeric.toLocaleString();
+    }
+
+    if (Math.abs(numeric) >= 1000 || Math.abs(numeric) < 0.01) {
+      return numeric.toExponential(2);
+    }
+
+    return numeric.toFixed(2);
+  }
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+      <span>scFlowReport static report</span>
+      </div>
+      <nav class="nav"><a class="nav-link" href="index.html">Overview</a><a class="nav-link" href="deg.html">DEG</a><a class="nav-link" href="pseudobulk.html">Pseudobulk</a><a class="nav-link" href="scenic.html">SCENIC</a><a class="nav-link active" href="liana.html">LIANA</a><a class="nav-link" href="downloads.html">Downloads</a></nav>
+    </div>
+    
+    <section class="hero">
+      <span class="eyebrow">Static analysis report</span>
+      <h1>LIANA results.</h1>
+      <p class="subtitle">This page shows group-specific LIANA summary figures, ranked interaction tables, and a compact raw interaction preview.</p>
+      <div class="page-note">When LIANA figures are available, they are matched to groups automatically from the generated run outputs.</div>
+    </section>
+    <div class="subnav"><a class="subnav-link active" href="liana.html">Group view</a><a class="subnav-link" href="liana_compare.html">Compare view</a></div>
+    <section class="card">
+      <div class="selector-row">
+        <label for="liana-group" class="metric-label">Group</label>
+        <select id="liana-group">
+    <option value="ad">ad</option><option value="control">control</option>
+        </select>
+      </div>
+      <div id="liana-panel"></div>
+    </section>
+    
+    <script>
+      const lianaGroups = [{"group": "ad", "n_interactions": "1108", "n_source_cells": "4", "n_target_cells": "4", "aggregate_total_rows": 1108, "raw_total_rows": 1108, "aggregate_rows": [{"source": "dccell", "target": "tcell", "ligand.complex": "MRC1", "receptor.complex": "PTPRC", "aggregate_rank": "0.000162323693889367", "mean_rank": "119.5", "natmi.edge_specificity": "0.603641785335396", "natmi.rank": "103", "connectome.weight_sc": "1.58367091511294", "connectome.rank": "1", "logfc.logfc_comb": "2.11553376247889", "logfc.rank": "2", "sca.LRscore": "0.939701771593151", "sca.rank": "52", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "keratinocytes", "target": "keratinocytes", "ligand.complex": "DSG1", "receptor.complex": "DSC3", "aggregate_rank": "0.000330810444989457", "mean_rank": "150.9", "natmi.edge_specificity": "0.904057574354082", "natmi.rank": "11", "connectome.weight_sc": "1.15669086623842", "connectome.rank": "21", "logfc.logfc_comb": "1.63924992478095", "logfc.rank": "21", "sca.LRscore": "0.900441538830835", "sca.rank": "262", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "fibroblasts", "target": "dccell", "ligand.complex": "COL1A2", "receptor.complex": "CD36", "aggregate_rank": "0.000446227641643821", "mean_rank": "130.7", "natmi.edge_specificity": "0.680466810259413", "natmi.rank": "67", "connectome.weight_sc": "0.865066994471951", "connectome.rank": "67", "logfc.logfc_comb": "1.8113895371239", "logfc.rank": "7", "sca.LRscore": "0.936702635297988", "sca.rank": "73", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "dccell", "target": "fibroblasts", "ligand.complex": "C1QB", "receptor.complex": "LRP1", "aggregate_rank": "0.000579408940228042", "mean_rank": "115.7", "natmi.edge_specificity": "0.743504814288101", "natmi.rank": "42", "connectome.weight_sc": "1.24034256107056", "connectome.rank": "16", "logfc.logfc_comb": "2.05530539614514", "logfc.rank": "3", "sca.LRscore": "0.935911191877208", "sca.rank": "78", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "dccell", "target": "dccell", "ligand.complex": "C1QB", "receptor.complex": "CD33", "aggregate_rank": "0.000646951813458013", "mean_rank": "209.5", "natmi.edge_specificity": "0.964164831573353", "natmi.rank": "1", "connectome.weight_sc": "1.43421444267719", "connectome.rank": "4", "logfc.logfc_comb": "1.38061897138483", "logfc.rank": "62", "sca.LRscore": "0.859634246536454", "sca.rank": "541", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "keratinocytes", "target": "tcell", "ligand.complex": "S100A8", "receptor.complex": "CD69", "aggregate_rank": "0.000931540751379991", "mean_rank": "126.5", "natmi.edge_specificity": "0.634997002222874", "natmi.rank": "88", "connectome.weight_sc": "1.15991923973401", "connectome.rank": "20", "logfc.logfc_comb": "2.18496770098463", "logfc.rank": "1", "sca.LRscore": "0.934587966090359", "sca.rank": "84", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "HLA-B", "receptor.complex": "CD3D", "aggregate_rank": "0.000952592288175529", "mean_rank": "146.3", "natmi.edge_specificity": "0.319519462516961", "natmi.rank": "245", "connectome.weight_sc": "1.09320838710323", "connectome.rank": "30", "logfc.logfc_comb": "1.73935553406896", "logfc.rank": "13", "sca.LRscore": "0.957897179778876", "sca.rank": "4", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "HLA-A", "receptor.complex": "CD3D", "aggregate_rank": "0.00115290598561334", "mean_rank": "141.5", "natmi.edge_specificity": "0.339063188658052", "natmi.rank": "218", "connectome.weight_sc": "1.08882676272911", "connectome.rank": "32", "logfc.logfc_comb": "1.7564190066564", "logfc.rank": "10", "sca.LRscore": "0.95659881393713", "sca.rank": "8", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "HLA-C", "receptor.complex": "CD3D", "aggregate_rank": "0.00137904941893744", "mean_rank": "143.7", "natmi.edge_specificity": "0.335024495887812", "natmi.rank": "223", "connectome.weight_sc": "1.06330427447442", "connectome.rank": "34", "logfc.logfc_comb": "1.74175806373136", "logfc.rank": "12", "sca.LRscore": "0.95490093708696", "sca.rank": "10", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "dccell", "target": "dccell", "ligand.complex": "C1QA", "receptor.complex": "CD33", "aggregate_rank": "0.00145038420576688", "mean_rank": "206.3", "natmi.edge_specificity": "0.963295646566248", "natmi.rank": "2", "connectome.weight_sc": "1.42527131007153", "connectome.rank": "6", "logfc.logfc_comb": "1.42887692198341", "logfc.rank": "49", "sca.LRscore": "0.860737529230419", "sca.rank": "535", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "fibroblasts", "target": "dccell", "ligand.complex": "COL1A1", "receptor.complex": "CD36", "aggregate_rank": "0.0017947901633429", "mean_rank": "143.3", "natmi.edge_specificity": "0.668958644140872", "natmi.rank": "74", "connectome.weight_sc": "0.814155001285374", "connectome.rank": "83", "logfc.logfc_comb": "1.6856500396458", "logfc.rank": "16", "sca.LRscore": "0.930217520335205", "sca.rank": "104", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "B2M", "receptor.complex": "CD3D", "aggregate_rank": "0.00191464149034142", "mean_rank": "167.7", "natmi.edge_specificity": "0.268694213700059", "natmi.rank": "326", "connectome.weight_sc": "1.00621100766916", "connectome.rank": "38", "logfc.logfc_comb": "1.5121137840551", "logfc.rank": "34", "sca.LRscore": "0.962522127173534", "sca.rank": "1", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "CD48", "receptor.complex": "CD2", "aggregate_rank": "0.00275502344613896", "mean_rank": "151.7", "natmi.edge_specificity": "0.741331711245176", "natmi.rank": "43", "connectome.weight_sc": "1.04837857032732", "connectome.rank": "36", "logfc.logfc_comb": "1.77043924662411", "logfc.rank": "9", "sca.LRscore": "0.907005876021902", "sca.rank": "231", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "keratinocytes", "target": "dccell", "ligand.complex": "S100A8", "receptor.complex": "CD36", "aggregate_rank": "0.0028457313233044", "mean_rank": "143.5", "natmi.edge_specificity": "0.582290790232289", "natmi.rank": "116", "connectome.weight_sc": "1.09033157774471", "connectome.rank": "31", "logfc.logfc_comb": "1.70685334095579", "logfc.rank": "14", "sca.LRscore": "0.926413865774625", "sca.rank": "117", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "dccell", "target": "dccell", "ligand.complex": "MMP12", "receptor.complex": "PLAUR", "aggregate_rank": "0.00335875787569527", "mean_rank": "169.9", "natmi.edge_specificity": "0.783281554200242", "natmi.rank": "37", "connectome.weight_sc": "1.26706391052074", "connectome.rank": "14", "logfc.logfc_comb": "1.44453048178431", "logfc.rank": "46", "sca.LRscore": "0.891881614704652", "sca.rank": "313", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "keratinocytes", "target": "keratinocytes", "ligand.complex": "DSC3", "receptor.complex": "DSG3", "aggregate_rank": "0.00481144114793145", "mean_rank": "181.7", "natmi.edge_specificity": "0.932906947007794", "natmi.rank": "4", "connectome.weight_sc": "1.10655174537418", "connectome.rank": "27", "logfc.logfc_comb": "1.42207006955888", "logfc.rank": "52", "sca.LRscore": "0.88259992273864", "sca.rank": "386", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "dccell", "target": "dccell", "ligand.complex": "HLA-DRA", "receptor.complex": "CD4", "aggregate_rank": "0.00483093559871985", "mean_rank": "141.9", "natmi.edge_specificity": "0.582275159143919", "natmi.rank": "117", "connectome.weight_sc": "1.49917299727471", "connectome.rank": "2", "logfc.logfc_comb": "1.75569939940506", "logfc.rank": "11", "sca.LRscore": "0.922573931826824", "sca.rank": "140", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "keratinocytes", "target": "dccell", "ligand.complex": "S100A9", "receptor.complex": "CD36", "aggregate_rank": "0.0060527913022483", "mean_rank": "154.7", "natmi.edge_specificity": "0.535302660248505", "natmi.rank": "134", "connectome.weight_sc": "1.05517557131943", "connectome.rank": "35", "logfc.logfc_comb": "1.60445585152911", "logfc.rank": "23", "sca.LRscore": "0.921465721593971", "sca.rank": "142", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "fibroblasts", "target": "dccell", "ligand.complex": "CFH", "receptor.complex": "ITGAM", "aggregate_rank": "0.00730875435517179", "mean_rank": "165.5", "natmi.edge_specificity": "0.851385653973993", "natmi.rank": "17", "connectome.weight_sc": "0.903519316279838", "connectome.rank": "60", "logfc.logfc_comb": "1.53276065892651", "logfc.rank": "31", "sca.LRscore": "0.897377399062687", "sca.rank": "280", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}, {"source": "keratinocytes", "target": "dccell", "ligand.complex": "S100A8", "receptor.complex": "CD68", "aggregate_rank": "0.00788258426526103", "mean_rank": "140.9", "natmi.edge_specificity": "0.640617856630834", "natmi.rank": "86", "connectome.weight_sc": "1.17419358637912", "connectome.rank": "19", "logfc.logfc_comb": "1.77863532823297", "logfc.rank": "8", "sca.LRscore": "0.920125595431891", "sca.rank": "152", "cellphonedb.pvalue": "0", "cellphonedb.rank": "439.5"}], "raw_rows": [{"natmi.source": "dccell", "natmi.target": "dccell", "natmi.ligand.complex": "C1QB", "natmi.ligand": "C1QB", "natmi.receptor.complex": "CD33", "natmi.receptor": "CD33", "natmi.receptor.prop": "0.143322475570033", "natmi.ligand.prop": "0.55700325732899", "natmi.ligand.expr": "1.55374994898273", "natmi.receptor.expr": "0.284061027444356", "natmi.ligand.sum": "1.58542665390527", "natmi.receptor.sum": "0.288732279411718", "natmi.prod_weight": "0.44135980689965", "natmi.edge_specificity": "0.964164831573353", "connectome.source": "dccell", "connectome.target": "dccell", "connectome.ligand.complex": "C1QB", "connectome.ligand": "C1QB", "connectome.receptor.complex": "CD33", "connectome.receptor": "CD33", "connectome.receptor.prop": "0.143322475570033", "connectome.ligand.prop": "0.55700325732899", "connectome.ligand.scaled": "1.92465402730331", "connectome.receptor.scaled": "0.943774858051076", "connectome.weight_sc": "1.43421444267719", "logfc.source": "dccell", "logfc.target": "dccell", "logfc.ligand.complex": "C1QB", "logfc.ligand": "C1QB", "logfc.receptor.complex": "CD33", "logfc.receptor": "CD33", "logfc.receptor.prop": "0.143322475570033", "logfc.ligand.prop": "0.55700325732899", "logfc.ligand.log2FC": "2.20578900621735", "logfc.receptor.log2FC": "0.555448936552297", "logfc.logfc_comb": "1.38061897138483", "sca.source": "dccell", "sca.target": "dccell", "sca.ligand.complex": "C1QB", "sca.ligand": "C1QB", "sca.receptor.complex": "CD33", "sca.receptor": "CD33", "sca.receptor.prop": "0.143322475570033", "sca.ligand.prop": "0.55700325732899", "sca.ligand.expr": "1.55374994898273", "sca.receptor.expr": "0.284061027444356", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.859634246536454", "cellphonedb.source": "dccell", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "C1QB", "cellphonedb.ligand": "C1QB", "cellphonedb.receptor.complex": "CD33", "cellphonedb.receptor": "CD33", "cellphonedb.receptor.prop": "0.143322475570033", "cellphonedb.ligand.prop": "0.55700325732899", "cellphonedb.ligand.expr": "1.55374994898273", "cellphonedb.receptor.expr": "0.284061027444356", "cellphonedb.lr.mean": "0.918905488213543", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "dccell", "natmi.ligand.complex": "C1QA", "natmi.ligand": "C1QA", "natmi.receptor.complex": "CD33", "natmi.receptor": "CD33", "natmi.receptor.prop": "0.143322475570033", "natmi.ligand.prop": "0.548045602605863", "natmi.ligand.expr": "1.58252040465859", "natmi.receptor.expr": "0.284061027444356", "natmi.ligand.sum": "1.61624068525932", "natmi.receptor.sum": "0.288732279411718", "natmi.prod_weight": "0.449532372098978", "natmi.edge_specificity": "0.963295646566248", "connectome.source": "dccell", "connectome.target": "dccell", "connectome.ligand.complex": "C1QA", "connectome.ligand": "C1QA", "connectome.receptor.complex": "CD33", "connectome.receptor": "CD33", "connectome.receptor.prop": "0.143322475570033", "connectome.ligand.prop": "0.548045602605863", "connectome.ligand.scaled": "1.90676776209198", "connectome.receptor.scaled": "0.943774858051076", "connectome.weight_sc": "1.42527131007153", "logfc.source": "dccell", "logfc.target": "dccell", "logfc.ligand.complex": "C1QA", "logfc.ligand": "C1QA", "logfc.receptor.complex": "CD33", "logfc.receptor": "CD33", "logfc.receptor.prop": "0.143322475570033", "logfc.ligand.prop": "0.548045602605863", "logfc.ligand.log2FC": "2.30230490741453", "logfc.receptor.log2FC": "0.555448936552297", "logfc.logfc_comb": "1.42887692198341", "sca.source": "dccell", "sca.target": "dccell", "sca.ligand.complex": "C1QA", "sca.ligand": "C1QA", "sca.receptor.complex": "CD33", "sca.receptor": "CD33", "sca.receptor.prop": "0.143322475570033", "sca.ligand.prop": "0.548045602605863", "sca.ligand.expr": "1.58252040465859", "sca.receptor.expr": "0.284061027444356", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.860737529230419", "cellphonedb.source": "dccell", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "C1QA", "cellphonedb.ligand": "C1QA", "cellphonedb.receptor.complex": "CD33", "cellphonedb.receptor": "CD33", "cellphonedb.receptor.prop": "0.143322475570033", "cellphonedb.ligand.prop": "0.548045602605863", "cellphonedb.ligand.expr": "1.58252040465859", "cellphonedb.receptor.expr": "0.284061027444356", "cellphonedb.lr.mean": "0.933290716051473", "cellphonedb.pvalue": "0"}, {"natmi.source": "tcell", "natmi.target": "dccell", "natmi.ligand.complex": "CSF2", "natmi.ligand": "CSF2", "natmi.receptor.complex": "CSF1R", "natmi.receptor": "CSF1R", "natmi.receptor.prop": "0.367263843648208", "natmi.ligand.prop": "0.149475524475524", "natmi.ligand.expr": "0.418789558638608", "natmi.receptor.expr": "0.837103236430611", "natmi.ligand.sum": "0.439937142820274", "natmi.receptor.sum": "0.84669436234219", "natmi.prod_weight": "0.350570094919726", "natmi.edge_specificity": "0.941147229693378", "connectome.source": "tcell", "connectome.target": "dccell", "connectome.ligand.complex": "CSF2", "connectome.ligand": "CSF2", "connectome.receptor.complex": "CSF1R", "connectome.receptor": "CSF1R", "connectome.receptor.prop": "0.367263843648208", "connectome.ligand.prop": "0.149475524475524", "connectome.ligand.scaled": "0.65188517693393", "connectome.receptor.scaled": "1.53670743440798", "connectome.weight_sc": "1.09429630567096", "logfc.source": "tcell", "logfc.target": "dccell", "logfc.ligand.complex": "CSF2", "logfc.ligand": "CSF2", "logfc.receptor.complex": "CSF1R", "logfc.receptor": "CSF1R", "logfc.receptor.prop": "0.367263843648208", "logfc.ligand.prop": "0.149475524475524", "logfc.ligand.log2FC": "0.909934161434713", "logfc.receptor.log2FC": "1.37252744154339", "logfc.logfc_comb": "1.14123080148905", "sca.source": "tcell", "sca.target": "dccell", "sca.ligand.complex": "CSF2", "sca.ligand": "CSF2", "sca.receptor.complex": "CSF1R", "sca.receptor": "CSF1R", "sca.receptor.prop": "0.367263843648208", "sca.ligand.prop": "0.149475524475524", "sca.ligand.expr": "0.418789558638608", "sca.receptor.expr": "0.837103236430611", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.845156329324627", "cellphonedb.source": "tcell", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "CSF2", "cellphonedb.ligand": "CSF2", "cellphonedb.receptor.complex": "CSF1R", "cellphonedb.receptor": "CSF1R", "cellphonedb.receptor.prop": "0.367263843648208", "cellphonedb.ligand.prop": "0.149475524475524", "cellphonedb.ligand.expr": "0.418789558638608", "cellphonedb.receptor.expr": "0.837103236430611", "cellphonedb.lr.mean": "0.62794639753461", "cellphonedb.pvalue": "0"}, {"natmi.source": "keratinocytes", "natmi.target": "keratinocytes", "natmi.ligand.complex": "DSC3", "natmi.ligand": "DSC3", "natmi.receptor.complex": "DSG3", "natmi.receptor": "DSG3", "natmi.receptor.prop": "0.248989898989899", "natmi.ligand.prop": "0.47979797979798", "natmi.ligand.expr": "1.2288834402177", "natmi.receptor.expr": "0.541212724294302", "natmi.ligand.sum": "1.28909357246789", "natmi.receptor.sum": "0.553039206135418", "natmi.prod_weight": "0.665087354520374", "natmi.edge_specificity": "0.932906947007794", "connectome.source": "keratinocytes", "connectome.target": "keratinocytes", "connectome.ligand.complex": "DSC3", "connectome.ligand": "DSC3", "connectome.receptor.complex": "DSG3", "connectome.receptor": "DSG3", "connectome.receptor.prop": "0.248989898989899", "connectome.ligand.prop": "0.47979797979798", "connectome.ligand.scaled": "1.29082873476856", "connectome.receptor.scaled": "0.922274755979811", "connectome.weight_sc": "1.10655174537418", "logfc.source": "keratinocytes", "logfc.target": "keratinocytes", "logfc.ligand.complex": "DSC3", "logfc.ligand": "DSC3", "logfc.receptor.complex": "DSG3", "logfc.receptor": "DSG3", "logfc.receptor.prop": "0.248989898989899", "logfc.ligand.prop": "0.47979797979798", "logfc.ligand.log2FC": "1.8609377424987", "logfc.receptor.log2FC": "0.983202396619066", "logfc.logfc_comb": "1.42207006955888", "sca.source": "keratinocytes", "sca.target": "keratinocytes", "sca.ligand.complex": "DSC3", "sca.ligand": "DSC3", "sca.receptor.complex": "DSG3", "sca.receptor": "DSG3", "sca.receptor.prop": "0.248989898989899", "sca.ligand.prop": "0.47979797979798", "sca.ligand.expr": "1.2288834402177", "sca.receptor.expr": "0.541212724294302", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.88259992273864", "cellphonedb.source": "keratinocytes", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "DSC3", "cellphonedb.ligand": "DSC3", "cellphonedb.receptor.complex": "DSG3", "cellphonedb.receptor": "DSG3", "cellphonedb.receptor.prop": "0.248989898989899", "cellphonedb.ligand.prop": "0.47979797979798", "cellphonedb.ligand.expr": "1.2288834402177", "cellphonedb.receptor.expr": "0.541212724294302", "cellphonedb.lr.mean": "0.885048082255999", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "dccell", "natmi.ligand.complex": "MMP9", "natmi.ligand": "MMP9", "natmi.receptor.complex": "ITGAM", "natmi.receptor": "ITGAM", "natmi.receptor.prop": "0.23371335504886", "natmi.ligand.prop": "0.167752442996743", "natmi.ligand.expr": "0.373945920093544", "natmi.receptor.expr": "0.493409274475096", "natmi.ligand.sum": "0.390793880930466", "natmi.receptor.sum": "0.508645921803827", "natmi.prod_weight": "0.184508385126278", "natmi.edge_specificity": "0.928223984700842", "connectome.source": "dccell", "connectome.target": "dccell", "connectome.ligand.complex": "MMP9", "connectome.ligand": "MMP9", "connectome.receptor.complex": "ITGAM", "connectome.receptor": "ITGAM", "connectome.receptor.prop": "0.23371335504886", "connectome.ligand.prop": "0.167752442996743", "connectome.ligand.scaled": "0.999076279574619", "connectome.receptor.scaled": "1.1915937154741", "connectome.weight_sc": "1.09533499752436", "logfc.source": "dccell", "logfc.target": "dccell", "logfc.ligand.complex": "MMP9", "logfc.ligand": "MMP9", "logfc.receptor.complex": "ITGAM", "logfc.receptor": "ITGAM", "logfc.receptor.prop": "0.23371335504886", "logfc.ligand.prop": "0.167752442996743", "logfc.ligand.log2FC": "0.717719414948185", "logfc.receptor.log2FC": "0.903844054247566", "logfc.logfc_comb": "0.810781734597875", "sca.source": "dccell", "sca.target": "dccell", "sca.ligand.complex": "MMP9", "sca.ligand": "MMP9", "sca.receptor.complex": "ITGAM", "sca.receptor": "ITGAM", "sca.receptor.prop": "0.23371335504886", "sca.ligand.prop": "0.167752442996743", "sca.ligand.expr": "0.373945920093544", "sca.receptor.expr": "0.493409274475096", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.798375616105193", "cellphonedb.source": "dccell", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "MMP9", "cellphonedb.ligand": "MMP9", "cellphonedb.receptor.complex": "ITGAM", "cellphonedb.receptor": "ITGAM", "cellphonedb.receptor.prop": "0.23371335504886", "cellphonedb.ligand.prop": "0.167752442996743", "cellphonedb.ligand.expr": "0.373945920093544", "cellphonedb.receptor.expr": "0.493409274475096", "cellphonedb.lr.mean": "0.43367759728432", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "dccell", "natmi.ligand.complex": "F10", "natmi.ligand": "F10", "natmi.receptor.complex": "ITGAM", "natmi.receptor": "ITGAM", "natmi.receptor.prop": "0.23371335504886", "natmi.ligand.prop": "0.265699596033786", "natmi.ligand.expr": "0.657414815595033", "natmi.receptor.expr": "0.493409274475096", "natmi.ligand.sum": "0.691972238378129", "natmi.receptor.sum": "0.508645921803827", "natmi.prod_weight": "0.324374567191924", "natmi.edge_specificity": "0.921600194711374", "connectome.source": "fibroblasts", "connectome.target": "dccell", "connectome.ligand.complex": "F10", "connectome.ligand": "F10", "connectome.receptor.complex": "ITGAM", "connectome.receptor": "ITGAM", "connectome.receptor.prop": "0.23371335504886", "connectome.ligand.prop": "0.265699596033786", "connectome.ligand.scaled": "0.372823319545544", "connectome.receptor.scaled": "1.1915937154741", "connectome.weight_sc": "0.782208517509821", "logfc.source": "fibroblasts", "logfc.target": "dccell", "logfc.ligand.complex": "F10", "logfc.ligand": "F10", "logfc.receptor.complex": "ITGAM", "logfc.receptor": "ITGAM", "logfc.receptor.prop": "0.23371335504886", "logfc.ligand.prop": "0.265699596033786", "logfc.ligand.log2FC": "1.15912293565181", "logfc.receptor.log2FC": "0.903844054247566", "logfc.logfc_comb": "1.03148349494969", "sca.source": "fibroblasts", "sca.target": "dccell", "sca.ligand.complex": "F10", "sca.ligand": "F10", "sca.receptor.complex": "ITGAM", "sca.receptor": "ITGAM", "sca.receptor.prop": "0.23371335504886", "sca.ligand.prop": "0.265699596033786", "sca.ligand.expr": "0.657414815595033", "sca.receptor.expr": "0.493409274475096", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.840006267094853", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "F10", "cellphonedb.ligand": "F10", "cellphonedb.receptor.complex": "ITGAM", "cellphonedb.receptor": "ITGAM", "cellphonedb.receptor.prop": "0.23371335504886", "cellphonedb.ligand.prop": "0.265699596033786", "cellphonedb.ligand.expr": "0.657414815595033", "cellphonedb.receptor.expr": "0.493409274475096", "cellphonedb.lr.mean": "0.575412045035064", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "dccell", "natmi.ligand.complex": "ANGPTL1", "natmi.ligand": "ANGPTL1", "natmi.receptor.complex": "LILRB2", "natmi.receptor": "LILRB2", "natmi.receptor.prop": "0.13599348534202", "natmi.ligand.prop": "0.218876239441792", "natmi.ligand.expr": "0.549405171890726", "natmi.receptor.expr": "0.301397097761156", "natmi.ligand.sum": "0.596766618450898", "natmi.receptor.sum": "0.302731147913949", "natmi.prod_weight": "0.165589124302834", "natmi.edge_specificity": "0.916579584867699", "connectome.source": "fibroblasts", "connectome.target": "dccell", "connectome.ligand.complex": "ANGPTL1", "connectome.ligand": "ANGPTL1", "connectome.receptor.complex": "LILRB2", "connectome.receptor": "LILRB2", "connectome.receptor.prop": "0.13599348534202", "connectome.ligand.prop": "0.218876239441792", "connectome.ligand.scaled": "0.328840267485484", "connectome.receptor.scaled": "0.936936972233036", "connectome.weight_sc": "0.63288861985926", "logfc.source": "fibroblasts", "logfc.target": "dccell", "logfc.ligand.complex": "ANGPTL1", "logfc.ligand": "ANGPTL1", "logfc.receptor.complex": "LILRB2", "logfc.receptor": "LILRB2", "logfc.receptor.prop": "0.13599348534202", "logfc.ligand.prop": "0.218876239441792", "logfc.ligand.log2FC": "1.02329153548948", "logfc.receptor.log2FC": "0.638712645663452", "logfc.logfc_comb": "0.831002090576464", "sca.source": "fibroblasts", "sca.target": "dccell", "sca.ligand.complex": "ANGPTL1", "sca.ligand": "ANGPTL1", "sca.receptor.complex": "LILRB2", "sca.receptor": "LILRB2", "sca.receptor.prop": "0.13599348534202", "sca.ligand.prop": "0.218876239441792", "sca.ligand.expr": "0.549405171890726", "sca.receptor.expr": "0.301397097761156", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.789527561208254", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "ANGPTL1", "cellphonedb.ligand": "ANGPTL1", "cellphonedb.receptor.complex": "LILRB2", "cellphonedb.receptor": "LILRB2", "cellphonedb.receptor.prop": "0.13599348534202", "cellphonedb.ligand.prop": "0.218876239441792", "cellphonedb.ligand.expr": "0.549405171890726", "cellphonedb.receptor.expr": "0.301397097761156", "cellphonedb.lr.mean": "0.425401134825941", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "keratinocytes", "natmi.ligand.complex": "CXCL8", "natmi.ligand": "CXCL8", "natmi.receptor.complex": "SDC1", "natmi.receptor": "SDC1", "natmi.receptor.prop": "0.177272727272727", "natmi.ligand.prop": "0.246742671009772", "natmi.ligand.expr": "0.644898014712718", "natmi.receptor.expr": "0.371905281531487", "natmi.ligand.sum": "0.661369863690433", "natmi.receptor.sum": "0.395783807251648", "natmi.prod_weight": "0.23984097772083", "natmi.edge_specificity": "0.916264714806389", "connectome.source": "dccell", "connectome.target": "keratinocytes", "connectome.ligand.complex": "CXCL8", "connectome.ligand": "CXCL8", "connectome.receptor.complex": "SDC1", "connectome.receptor": "SDC1", "connectome.receptor.prop": "0.177272727272727", "connectome.ligand.prop": "0.246742671009772", "connectome.ligand.scaled": "1.26590586582306", "connectome.receptor.scaled": "0.715098277109284", "connectome.weight_sc": "0.990502071466171", "logfc.source": "dccell", "logfc.target": "keratinocytes", "logfc.ligand.complex": "CXCL8", "logfc.ligand": "CXCL8", "logfc.receptor.complex": "SDC1", "logfc.receptor": "SDC1", "logfc.receptor.prop": "0.177272727272727", "logfc.ligand.prop": "0.246742671009772", "logfc.ligand.log2FC": "1.19831829488778", "logfc.receptor.log2FC": "0.74426023860907", "logfc.logfc_comb": "0.971289266748426", "sca.source": "dccell", "sca.target": "keratinocytes", "sca.ligand.complex": "CXCL8", "sca.ligand": "CXCL8", "sca.receptor.complex": "SDC1", "sca.receptor": "SDC1", "sca.receptor.prop": "0.177272727272727", "sca.ligand.prop": "0.246742671009772", "sca.ligand.expr": "0.644898014712718", "sca.receptor.expr": "0.371905281531487", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.818662697147201", "cellphonedb.source": "dccell", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "CXCL8", "cellphonedb.ligand": "CXCL8", "cellphonedb.receptor.complex": "SDC1", "cellphonedb.receptor": "SDC1", "cellphonedb.receptor.prop": "0.177272727272727", "cellphonedb.ligand.prop": "0.246742671009772", "cellphonedb.ligand.expr": "0.644898014712718", "cellphonedb.receptor.expr": "0.371905281531487", "cellphonedb.lr.mean": "0.508401648122102", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "dccell", "natmi.ligand.complex": "C3", "natmi.ligand": "C3", "natmi.receptor.complex": "ITGAX", "natmi.receptor": "ITGAX", "natmi.receptor.prop": "0.197882736156352", "natmi.ligand.prop": "0.39386705839148", "natmi.ligand.expr": "1.10745274406329", "natmi.receptor.expr": "0.396836364927848", "natmi.ligand.sum": "1.18755213418012", "natmi.receptor.sum": "0.404889703169643", "natmi.prod_weight": "0.439477521283448", "natmi.edge_specificity": "0.914002217950646", "connectome.source": "fibroblasts", "connectome.target": "dccell", "connectome.ligand.complex": "C3", "connectome.ligand": "C3", "connectome.receptor.complex": "ITGAX", "connectome.receptor": "ITGAX", "connectome.receptor.prop": "0.197882736156352", "connectome.ligand.prop": "0.39386705839148", "connectome.ligand.scaled": "0.469552009791582", "connectome.receptor.scaled": "1.10828462755036", "connectome.weight_sc": "0.78891831867097", "logfc.source": "fibroblasts", "logfc.target": "dccell", "logfc.ligand.complex": "C3", "logfc.ligand": "C3", "logfc.receptor.complex": "ITGAX", "logfc.receptor": "ITGAX", "logfc.receptor.prop": "0.197882736156352", "logfc.ligand.prop": "0.39386705839148", "logfc.ligand.log2FC": "1.73286348471845", "logfc.receptor.log2FC": "0.710075284042891", "logfc.logfc_comb": "1.22146938438067", "sca.source": "fibroblasts", "sca.target": "dccell", "sca.ligand.complex": "C3", "sca.ligand": "C3", "sca.receptor.complex": "ITGAX", "sca.receptor": "ITGAX", "sca.receptor.prop": "0.197882736156352", "sca.ligand.prop": "0.39386705839148", "sca.ligand.expr": "1.10745274406329", "sca.receptor.expr": "0.396836364927848", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.859376199385892", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "C3", "cellphonedb.ligand": "C3", "cellphonedb.receptor.complex": "ITGAX", "cellphonedb.receptor": "ITGAX", "cellphonedb.receptor.prop": "0.197882736156352", "cellphonedb.ligand.prop": "0.39386705839148", "cellphonedb.ligand.expr": "1.10745274406329", "cellphonedb.receptor.expr": "0.396836364927848", "cellphonedb.lr.mean": "0.752144554495571", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "dccell", "natmi.ligand.complex": "C3", "natmi.ligand": "C3", "natmi.receptor.complex": "ITGAM", "natmi.receptor": "ITGAM", "natmi.receptor.prop": "0.23371335504886", "natmi.ligand.prop": "0.39386705839148", "natmi.ligand.expr": "1.10745274406329", "natmi.receptor.expr": "0.493409274475096", "natmi.ligand.sum": "1.18755213418012", "natmi.receptor.sum": "0.508645921803827", "natmi.prod_weight": "0.546427454963724", "natmi.edge_specificity": "0.904615991647755", "connectome.source": "fibroblasts", "connectome.target": "dccell", "connectome.ligand.complex": "C3", "connectome.ligand": "C3", "connectome.receptor.complex": "ITGAM", "connectome.receptor": "ITGAM", "connectome.receptor.prop": "0.23371335504886", "connectome.ligand.prop": "0.39386705839148", "connectome.ligand.scaled": "0.469552009791582", "connectome.receptor.scaled": "1.1915937154741", "connectome.weight_sc": "0.83057286263284", "logfc.source": "fibroblasts", "logfc.target": "dccell", "logfc.ligand.complex": "C3", "logfc.ligand": "C3", "logfc.receptor.complex": "ITGAM", "logfc.receptor": "ITGAM", "logfc.receptor.prop": "0.23371335504886", "logfc.ligand.prop": "0.39386705839148", "logfc.ligand.log2FC": "1.73286348471845", "logfc.receptor.log2FC": "0.903844054247566", "logfc.logfc_comb": "1.31835376948301", "sca.source": "fibroblasts", "sca.target": "dccell", "sca.ligand.complex": "C3", "sca.ligand": "C3", "sca.receptor.complex": "ITGAM", "sca.receptor": "ITGAM", "sca.receptor.prop": "0.23371335504886", "sca.ligand.prop": "0.39386705839148", "sca.ligand.expr": "1.10745274406329", "sca.receptor.expr": "0.493409274475096", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.872029783414053", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "C3", "cellphonedb.ligand": "C3", "cellphonedb.receptor.complex": "ITGAM", "cellphonedb.receptor": "ITGAM", "cellphonedb.receptor.prop": "0.23371335504886", "cellphonedb.ligand.prop": "0.39386705839148", "cellphonedb.ligand.expr": "1.10745274406329", "cellphonedb.receptor.expr": "0.493409274475096", "cellphonedb.lr.mean": "0.800431009269195", "cellphonedb.pvalue": "0"}, {"natmi.source": "keratinocytes", "natmi.target": "keratinocytes", "natmi.ligand.complex": "DSG1", "natmi.ligand": "DSG1", "natmi.receptor.complex": "DSC3", "natmi.receptor": "DSC3", "natmi.receptor.prop": "0.47979797979798", "natmi.ligand.prop": "0.322727272727273", "natmi.ligand.expr": "0.783306420440953", "natmi.receptor.expr": "1.2288834402177", "natmi.ligand.sum": "0.825965383217639", "natmi.receptor.sum": "1.28909357246789", "natmi.prod_weight": "0.962592288696088", "natmi.edge_specificity": "0.904057574354082", "connectome.source": "keratinocytes", "connectome.target": "keratinocytes", "connectome.ligand.complex": "DSG1", "connectome.ligand": "DSG1", "connectome.receptor.complex": "DSC3", "connectome.receptor": "DSC3", "connectome.receptor.prop": "0.47979797979798", "connectome.ligand.prop": "0.322727272727273", "connectome.ligand.scaled": "1.02255299770829", "connectome.receptor.scaled": "1.29082873476856", "connectome.weight_sc": "1.15669086623842", "logfc.source": "keratinocytes", "logfc.target": "keratinocytes", "logfc.ligand.complex": "DSG1", "logfc.ligand": "DSG1", "logfc.receptor.complex": "DSC3", "logfc.receptor": "DSC3", "logfc.receptor.prop": "0.47979797979798", "logfc.ligand.prop": "0.322727272727273", "logfc.ligand.log2FC": "1.41756210706319", "logfc.receptor.log2FC": "1.8609377424987", "logfc.logfc_comb": "1.63924992478095", "sca.source": "keratinocytes", "sca.target": "keratinocytes", "sca.ligand.complex": "DSG1", "sca.ligand": "DSG1", "sca.receptor.complex": "DSC3", "sca.receptor": "DSC3", "sca.receptor.prop": "0.47979797979798", "sca.ligand.prop": "0.322727272727273", "sca.ligand.expr": "0.783306420440953", "sca.receptor.expr": "1.2288834402177", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.900441538830835", "cellphonedb.source": "keratinocytes", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "DSG1", "cellphonedb.ligand": "DSG1", "cellphonedb.receptor.complex": "DSC3", "cellphonedb.receptor": "DSC3", "cellphonedb.receptor.prop": "0.47979797979798", "cellphonedb.ligand.prop": "0.322727272727273", "cellphonedb.ligand.expr": "0.783306420440953", "cellphonedb.receptor.expr": "1.2288834402177", "cellphonedb.lr.mean": "1.00609493032932", "cellphonedb.pvalue": "0"}, {"natmi.source": "tcell", "natmi.target": "tcell", "natmi.ligand.complex": "LCK", "natmi.ligand": "LCK", "natmi.receptor.complex": "CD8A_CD8B", "natmi.receptor": "CD8B", "natmi.receptor.prop": "0.120192307692308", "natmi.ligand.prop": "0.239947552447552", "natmi.ligand.expr": "0.635085033069965", "natmi.receptor.expr": "0.383649566456827", "natmi.ligand.sum": "0.664614252038662", "natmi.receptor.sum": "0.407937200667363", "natmi.prod_weight": "0.243650097600512", "natmi.edge_specificity": "0.898677002844444", "connectome.source": "tcell", "connectome.target": "tcell", "connectome.ligand.complex": "LCK", "connectome.ligand": "LCK", "connectome.receptor.complex": "CD8A_CD8B", "connectome.receptor": "CD8B", "connectome.receptor.prop": "0.120192307692308", "connectome.ligand.prop": "0.239947552447552", "connectome.ligand.scaled": "0.832175743253075", "connectome.receptor.scaled": "0.627749738308583", "connectome.weight_sc": "0.729962740780829", "logfc.source": "tcell", "logfc.target": "tcell", "logfc.ligand.complex": "LCK", "logfc.ligand": "LCK", "logfc.receptor.complex": "CD8A_CD8B", "logfc.receptor": "CD8B", "logfc.receptor.prop": "0.120192307692308", "logfc.ligand.prop": "0.239947552447552", "logfc.ligand.log2FC": "1.24748266882144", "logfc.receptor.log2FC": "0.816096372267764", "logfc.logfc_comb": "1.0317895205446", "sca.source": "tcell", "sca.target": "tcell", "sca.ligand.complex": "LCK", "sca.ligand": "LCK", "sca.receptor.complex": "CD8A_CD8B", "sca.receptor": "CD8B", "sca.receptor.prop": "0.120192307692308", "sca.ligand.prop": "0.239947552447552", "sca.ligand.expr": "0.635085033069965", "sca.receptor.expr": "0.383649566456827", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.81982936198046", "cellphonedb.source": "tcell", "cellphonedb.target": "tcell", "cellphonedb.ligand.complex": "LCK", "cellphonedb.ligand": "LCK", "cellphonedb.receptor.complex": "CD8A_CD8B", "cellphonedb.receptor": "CD8B", "cellphonedb.receptor.prop": "0.120192307692308", "cellphonedb.ligand.prop": "0.239947552447552", "cellphonedb.ligand.expr": "0.635085033069965", "cellphonedb.receptor.expr": "0.383649566456827", "cellphonedb.lr.mean": "0.509367299763396", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "dccell", "natmi.ligand.complex": "C3", "natmi.ligand": "C3", "natmi.receptor.complex": "C3AR1", "natmi.receptor": "C3AR1", "natmi.receptor.prop": "0.10586319218241", "natmi.ligand.prop": "0.39386705839148", "natmi.ligand.expr": "1.10745274406329", "natmi.receptor.expr": "0.24157815719796", "natmi.ligand.sum": "1.18755213418012", "natmi.receptor.sum": "0.253076035614408", "natmi.prod_weight": "0.267536393094635", "natmi.edge_specificity": "0.890182721744559", "connectome.source": "fibroblasts", "connectome.target": "dccell", "connectome.ligand.complex": "C3", "connectome.ligand": "C3", "connectome.receptor.complex": "C3AR1", "connectome.receptor": "C3AR1", "connectome.receptor.prop": "0.10586319218241", "connectome.ligand.prop": "0.39386705839148", "connectome.ligand.scaled": "0.469552009791582", "connectome.receptor.scaled": "0.787231286780312", "connectome.weight_sc": "0.628391648285947", "logfc.source": "fibroblasts", "logfc.target": "dccell", "logfc.ligand.complex": "C3", "logfc.ligand": "C3", "logfc.receptor.complex": "C3AR1", "logfc.receptor": "C3AR1", "logfc.receptor.prop": "0.10586319218241", "logfc.ligand.prop": "0.39386705839148", "logfc.ligand.log2FC": "1.73286348471845", "logfc.receptor.log2FC": "0.528036540893733", "logfc.logfc_comb": "1.13045001280609", "sca.source": "fibroblasts", "sca.target": "dccell", "sca.ligand.complex": "C3", "sca.ligand": "C3", "sca.receptor.complex": "C3AR1", "sca.receptor": "C3AR1", "sca.receptor.prop": "0.10586319218241", "sca.ligand.prop": "0.39386705839148", "sca.ligand.expr": "1.10745274406329", "sca.receptor.expr": "0.24157815719796", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.826633424439557", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "C3", "cellphonedb.ligand": "C3", "cellphonedb.receptor.complex": "C3AR1", "cellphonedb.receptor": "C3AR1", "cellphonedb.receptor.prop": "0.10586319218241", "cellphonedb.ligand.prop": "0.39386705839148", "cellphonedb.ligand.expr": "1.10745274406329", "cellphonedb.receptor.expr": "0.24157815719796", "cellphonedb.lr.mean": "0.674515450630627", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "dccell", "natmi.ligand.complex": "CCL13", "natmi.ligand": "CCL13", "natmi.receptor.complex": "CCR1", "natmi.receptor": "CCR1", "natmi.receptor.prop": "0.185667752442997", "natmi.ligand.prop": "0.32328990228013", "natmi.ligand.expr": "1.03306082198686", "natmi.receptor.expr": "0.409154699806552", "natmi.ligand.sum": "1.099559661385", "natmi.receptor.sum": "0.434080341852751", "natmi.prod_weight": "0.422681690501942", "natmi.edge_specificity": "0.885573308740965", "connectome.source": "dccell", "connectome.target": "dccell", "connectome.ligand.complex": "CCL13", "connectome.ligand": "CCL13", "connectome.receptor.complex": "CCR1", "connectome.receptor": "CCR1", "connectome.receptor.prop": "0.185667752442997", "connectome.ligand.prop": "0.32328990228013", "connectome.ligand.scaled": "1.37057511970883", "connectome.receptor.scaled": "1.01897152778001", "connectome.weight_sc": "1.19477332374442", "logfc.source": "dccell", "logfc.target": "dccell", "logfc.ligand.complex": "CCL13", "logfc.ligand": "CCL13", "logfc.receptor.complex": "CCR1", "logfc.receptor": "CCR1", "logfc.receptor.prop": "0.185667752442997", "logfc.ligand.prop": "0.32328990228013", "logfc.ligand.log2FC": "1.89787036266127", "logfc.receptor.log2FC": "0.775489533238917", "logfc.logfc_comb": "1.33667994795009", "sca.source": "dccell", "sca.target": "dccell", "sca.ligand.complex": "CCL13", "sca.ligand": "CCL13", "sca.receptor.complex": "CCR1", "sca.receptor": "CCR1", "sca.receptor.prop": "0.185667752442997", "sca.ligand.prop": "0.32328990228013", "sca.ligand.expr": "1.03306082198686", "sca.receptor.expr": "0.409154699806552", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.857005104771456", "cellphonedb.source": "dccell", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "CCL13", "cellphonedb.ligand": "CCL13", "cellphonedb.receptor.complex": "CCR1", "cellphonedb.receptor": "CCR1", "cellphonedb.receptor.prop": "0.185667752442997", "cellphonedb.ligand.prop": "0.32328990228013", "cellphonedb.ligand.expr": "1.03306082198686", "cellphonedb.receptor.expr": "0.409154699806552", "cellphonedb.lr.mean": "0.721107760896704", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "dccell", "natmi.ligand.complex": "ANGPTL2", "natmi.ligand": "ANGPTL2", "natmi.receptor.complex": "LILRB2", "natmi.receptor": "LILRB2", "natmi.receptor.prop": "0.13599348534202", "natmi.ligand.prop": "0.168931325743665", "natmi.ligand.expr": "0.406510924483538", "natmi.receptor.expr": "0.301397097761156", "natmi.ligand.sum": "0.457940828415536", "natmi.receptor.sum": "0.302731147913949", "natmi.prod_weight": "0.122521212847543", "natmi.edge_specificity": "0.883781312408932", "connectome.source": "fibroblasts", "connectome.target": "dccell", "connectome.ligand.complex": "ANGPTL2", "connectome.ligand": "ANGPTL2", "connectome.receptor.complex": "LILRB2", "connectome.receptor": "LILRB2", "connectome.receptor.prop": "0.13599348534202", "connectome.ligand.prop": "0.168931325743665", "connectome.ligand.scaled": "0.277282800675855", "connectome.receptor.scaled": "0.936936972233036", "connectome.weight_sc": "0.607109886454445", "logfc.source": "fibroblasts", "logfc.target": "dccell", "logfc.ligand.complex": "ANGPTL2", "logfc.ligand": "ANGPTL2", "logfc.receptor.complex": "LILRB2", "logfc.receptor": "LILRB2", "logfc.receptor.prop": "0.13599348534202", "logfc.ligand.prop": "0.168931325743665", "logfc.ligand.log2FC": "0.79144393474324", "logfc.receptor.log2FC": "0.638712645663452", "logfc.logfc_comb": "0.715078290203346", "sca.source": "fibroblasts", "sca.target": "dccell", "sca.ligand.complex": "ANGPTL2", "sca.ligand": "ANGPTL2", "sca.receptor.complex": "LILRB2", "sca.receptor": "LILRB2", "sca.receptor.prop": "0.13599348534202", "sca.ligand.prop": "0.168931325743665", "sca.ligand.expr": "0.406510924483538", "sca.receptor.expr": "0.301397097761156", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.763410141593025", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "ANGPTL2", "cellphonedb.ligand": "ANGPTL2", "cellphonedb.receptor.complex": "LILRB2", "cellphonedb.receptor": "LILRB2", "cellphonedb.receptor.prop": "0.13599348534202", "cellphonedb.ligand.prop": "0.168931325743665", "cellphonedb.ligand.expr": "0.406510924483538", "cellphonedb.receptor.expr": "0.301397097761156", "cellphonedb.lr.mean": "0.353954011122347", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "dccell", "natmi.ligand.complex": "CCL18", "natmi.ligand": "CCL18", "natmi.receptor.complex": "CCR1", "natmi.receptor": "CCR1", "natmi.receptor.prop": "0.185667752442997", "natmi.ligand.prop": "0.189739413680782", "natmi.ligand.expr": "0.622517437327549", "natmi.receptor.expr": "0.409154699806552", "natmi.ligand.sum": "0.681749588206685", "natmi.receptor.sum": "0.434080341852751", "natmi.prod_weight": "0.254705935194098", "natmi.edge_specificity": "0.860684659504289", "connectome.source": "dccell", "connectome.target": "dccell", "connectome.ligand.complex": "CCL18", "connectome.ligand": "CCL18", "connectome.receptor.complex": "CCR1", "connectome.receptor": "CCR1", "connectome.receptor.prop": "0.185667752442997", "connectome.ligand.prop": "0.189739413680782", "connectome.ligand.scaled": "0.995911859823046", "connectome.receptor.scaled": "1.01897152778001", "connectome.weight_sc": "1.00744169380153", "logfc.source": "dccell", "logfc.target": "dccell", "logfc.ligand.complex": "CCL18", "logfc.ligand": "CCL18", "logfc.receptor.complex": "CCR1", "logfc.receptor": "CCR1", "logfc.receptor.prop": "0.185667752442997", "logfc.ligand.prop": "0.189739413680782", "logfc.ligand.log2FC": "1.45201723857704", "logfc.receptor.log2FC": "0.775489533238917", "logfc.logfc_comb": "1.11375338590798", "sca.source": "dccell", "sca.target": "dccell", "sca.ligand.complex": "CCL18", "sca.ligand": "CCL18", "sca.receptor.complex": "CCR1", "sca.receptor": "CCR1", "sca.receptor.prop": "0.185667752442997", "sca.ligand.prop": "0.189739413680782", "sca.ligand.expr": "0.622517437327549", "sca.receptor.expr": "0.409154699806552", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.823083544578565", "cellphonedb.source": "dccell", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "CCL18", "cellphonedb.ligand": "CCL18", "cellphonedb.receptor.complex": "CCR1", "cellphonedb.receptor": "CCR1", "cellphonedb.receptor.prop": "0.185667752442997", "cellphonedb.ligand.prop": "0.189739413680782", "cellphonedb.ligand.expr": "0.622517437327549", "cellphonedb.receptor.expr": "0.409154699806552", "cellphonedb.lr.mean": "0.515836068567051", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "dccell", "natmi.ligand.complex": "CFH", "natmi.ligand": "CFH", "natmi.receptor.complex": "ITGAM", "natmi.receptor": "ITGAM", "natmi.receptor.prop": "0.23371335504886", "natmi.ligand.prop": "0.615497612926919", "natmi.ligand.expr": "1.8236630426831", "natmi.receptor.expr": "0.493409274475096", "natmi.ligand.sum": "2.07782999260461", "natmi.receptor.sum": "0.508645921803827", "natmi.prod_weight": "0.899812258777316", "natmi.edge_specificity": "0.851385653973993", "connectome.source": "fibroblasts", "connectome.target": "dccell", "connectome.ligand.complex": "CFH", "connectome.ligand": "CFH", "connectome.receptor.complex": "ITGAM", "connectome.receptor": "ITGAM", "connectome.receptor.prop": "0.23371335504886", "connectome.ligand.prop": "0.615497612926919", "connectome.ligand.scaled": "0.615444917085577", "connectome.receptor.scaled": "1.1915937154741", "connectome.weight_sc": "0.903519316279838", "logfc.source": "fibroblasts", "logfc.target": "dccell", "logfc.ligand.complex": "CFH", "logfc.ligand": "CFH", "logfc.receptor.complex": "ITGAM", "logfc.receptor": "ITGAM", "logfc.receptor.prop": "0.23371335504886", "logfc.ligand.prop": "0.615497612926919", "logfc.ligand.log2FC": "2.16167726360546", "logfc.receptor.log2FC": "0.903844054247566", "logfc.logfc_comb": "1.53276065892651", "sca.source": "fibroblasts", "sca.target": "dccell", "sca.ligand.complex": "CFH", "sca.ligand": "CFH", "sca.receptor.complex": "ITGAM", "sca.receptor": "ITGAM", "sca.receptor.prop": "0.23371335504886", "sca.ligand.prop": "0.615497612926919", "sca.ligand.expr": "1.8236630426831", "sca.receptor.expr": "0.493409274475096", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.897377399062687", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "CFH", "cellphonedb.ligand": "CFH", "cellphonedb.receptor.complex": "ITGAM", "cellphonedb.receptor": "ITGAM", "cellphonedb.receptor.prop": "0.23371335504886", "cellphonedb.ligand.prop": "0.615497612926919", "cellphonedb.ligand.expr": "1.8236630426831", "cellphonedb.receptor.expr": "0.493409274475096", "cellphonedb.lr.mean": "1.1585361585791", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "dccell", "natmi.ligand.complex": "ANGPTL1", "natmi.ligand": "ANGPTL1", "natmi.receptor.complex": "LILRB3", "natmi.receptor": "LILRB3", "natmi.receptor.prop": "0.16042345276873", "natmi.ligand.prop": "0.218876239441792", "natmi.ligand.expr": "0.549405171890726", "natmi.receptor.expr": "0.330148265291477", "natmi.ligand.sum": "0.596766618450898", "natmi.receptor.sum": "0.357984375327463", "natmi.prod_weight": "0.181385164441889", "natmi.edge_specificity": "0.84904981068803", "connectome.source": "fibroblasts", "connectome.target": "dccell", "connectome.ligand.complex": "ANGPTL1", "connectome.ligand": "ANGPTL1", "connectome.receptor.complex": "LILRB3", "connectome.receptor": "LILRB3", "connectome.receptor.prop": "0.16042345276873", "connectome.ligand.prop": "0.218876239441792", "connectome.ligand.scaled": "0.328840267485484", "connectome.receptor.scaled": "0.908168029563293", "connectome.weight_sc": "0.618504148524389", "logfc.source": "fibroblasts", "logfc.target": "dccell", "logfc.ligand.complex": "ANGPTL1", "logfc.ligand": "ANGPTL1", "logfc.receptor.complex": "LILRB3", "logfc.receptor": "LILRB3", "logfc.receptor.prop": "0.16042345276873", "logfc.ligand.prop": "0.218876239441792", "logfc.ligand.log2FC": "1.02329153548948", "logfc.receptor.log2FC": "0.635603971843626", "logfc.logfc_comb": "0.829447753666551", "sca.source": "fibroblasts", "sca.target": "dccell", "sca.ligand.complex": "ANGPTL1", "sca.ligand": "ANGPTL1", "sca.receptor.complex": "LILRB3", "sca.receptor": "LILRB3", "sca.receptor.prop": "0.16042345276873", "sca.ligand.prop": "0.218876239441792", "sca.ligand.expr": "0.549405171890726", "sca.receptor.expr": "0.330148265291477", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.796998046088162", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "ANGPTL1", "cellphonedb.ligand": "ANGPTL1", "cellphonedb.receptor.complex": "LILRB3", "cellphonedb.receptor": "LILRB3", "cellphonedb.receptor.prop": "0.16042345276873", "cellphonedb.ligand.prop": "0.218876239441792", "cellphonedb.ligand.expr": "0.549405171890726", "cellphonedb.receptor.expr": "0.330148265291477", "cellphonedb.lr.mean": "0.439776718591101", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "keratinocytes", "natmi.ligand.complex": "COL6A6", "natmi.ligand": "COL6A6", "natmi.receptor.complex": "SDC1", "natmi.receptor": "SDC1", "natmi.receptor.prop": "0.177272727272727", "natmi.ligand.prop": "0.140286448769739", "natmi.ligand.expr": "0.367189616706975", "natmi.receptor.expr": "0.371905281531487", "natmi.ligand.sum": "0.411789275367996", "natmi.receptor.sum": "0.395783807251648", "natmi.prod_weight": "0.136559757776846", "natmi.edge_specificity": "0.837895164692628", "connectome.source": "fibroblasts", "connectome.target": "keratinocytes", "connectome.ligand.complex": "COL6A6", "connectome.ligand": "COL6A6", "connectome.receptor.complex": "SDC1", "connectome.receptor": "SDC1", "connectome.receptor.prop": "0.177272727272727", "connectome.ligand.prop": "0.140286448769739", "connectome.ligand.scaled": "0.253372167580459", "connectome.receptor.scaled": "0.715098277109284", "connectome.weight_sc": "0.484235222344872", "logfc.source": "fibroblasts", "logfc.target": "keratinocytes", "logfc.ligand.complex": "COL6A6", "logfc.ligand": "COL6A6", "logfc.receptor.complex": "SDC1", "logfc.receptor": "SDC1", "logfc.receptor.prop": "0.177272727272727", "logfc.ligand.prop": "0.140286448769739", "logfc.ligand.log2FC": "0.729060522096666", "logfc.receptor.log2FC": "0.74426023860907", "logfc.logfc_comb": "0.736660380352868", "sca.source": "fibroblasts", "sca.target": "keratinocytes", "sca.ligand.complex": "COL6A6", "sca.ligand": "COL6A6", "sca.receptor.complex": "SDC1", "sca.receptor": "SDC1", "sca.receptor.prop": "0.177272727272727", "sca.ligand.prop": "0.140286448769739", "sca.ligand.expr": "0.367189616706975", "sca.receptor.expr": "0.371905281531487", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.773066210486281", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "COL6A6", "cellphonedb.ligand": "COL6A6", "cellphonedb.receptor.complex": "SDC1", "cellphonedb.receptor": "SDC1", "cellphonedb.receptor.prop": "0.177272727272727", "cellphonedb.ligand.prop": "0.140286448769739", "cellphonedb.ligand.expr": "0.367189616706975", "cellphonedb.receptor.expr": "0.371905281531487", "cellphonedb.lr.mean": "0.369547449119231", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "keratinocytes", "natmi.ligand.complex": "COL1A2", "natmi.ligand": "COL1A2", "natmi.receptor.complex": "SDC1", "natmi.receptor": "SDC1", "natmi.receptor.prop": "0.177272727272727", "natmi.ligand.prop": "0.732280572897539", "natmi.ligand.expr": "2.26696569414686", "natmi.receptor.expr": "0.371905281531487", "natmi.ligand.sum": "2.56477030502723", "natmi.receptor.sum": "0.395783807251648", "natmi.prod_weight": "0.84309651470391", "natmi.edge_specificity": "0.830559586473315", "connectome.source": "fibroblasts", "connectome.target": "keratinocytes", "connectome.ligand.complex": "COL1A2", "connectome.ligand": "COL1A2", "connectome.receptor.complex": "SDC1", "connectome.receptor": "SDC1", "connectome.receptor.prop": "0.177272727272727", "connectome.ligand.prop": "0.732280572897539", "connectome.ligand.scaled": "0.70604352296285", "connectome.receptor.scaled": "0.715098277109284", "connectome.weight_sc": "0.710570900036067", "logfc.source": "fibroblasts", "logfc.target": "keratinocytes", "logfc.ligand.complex": "COL1A2", "logfc.ligand": "COL1A2", "logfc.receptor.complex": "SDC1", "logfc.receptor": "SDC1", "logfc.receptor.prop": "0.177272727272727", "logfc.ligand.prop": "0.732280572897539", "logfc.ligand.log2FC": "2.43020131096973", "logfc.receptor.log2FC": "0.74426023860907", "logfc.logfc_comb": "1.5872307747894", "sca.source": "fibroblasts", "sca.target": "keratinocytes", "sca.ligand.complex": "COL1A2", "sca.ligand": "COL1A2", "sca.receptor.complex": "SDC1", "sca.receptor": "SDC1", "sca.receptor.prop": "0.177272727272727", "sca.ligand.prop": "0.732280572897539", "sca.ligand.expr": "2.26696569414686", "sca.receptor.expr": "0.371905281531487", "sca.global_mean": "0.108478542863489", "sca.LRscore": "0.89434059946825", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "COL1A2", "cellphonedb.ligand": "COL1A2", "cellphonedb.receptor.complex": "SDC1", "cellphonedb.receptor": "SDC1", "cellphonedb.receptor.prop": "0.177272727272727", "cellphonedb.ligand.prop": "0.732280572897539", "cellphonedb.ligand.expr": "2.26696569414686", "cellphonedb.receptor.expr": "0.371905281531487", "cellphonedb.lr.mean": "1.31943548783917", "cellphonedb.pvalue": "0"}], "aggregate_link": "assets/tables/liana/liana_ad_aggregate.tsv", "raw_link": "assets/tables/liana/liana_ad_raw.tsv", "heatmap_link": "assets/figures/liana/liana_heatmap_ad.png", "circos_link": "assets/figures/liana/liana_circos_ad.png", "top_pairs_link": "assets/figures/liana/liana_top_pairs_ad.png"}, {"group": "control", "n_interactions": "1186", "n_source_cells": "4", "n_target_cells": "4", "aggregate_total_rows": 1186, "raw_total_rows": 1186, "aggregate_rows": [{"source": "dccell", "target": "tcell", "ligand.complex": "B2M", "receptor.complex": "CD3D", "aggregate_rank": "2.16016440711791e-05", "mean_rank": "137.5", "natmi.edge_specificity": "0.316737586273001", "natmi.rank": "221", "connectome.weight_sc": "1.67133411986196", "connectome.rank": "9", "logfc.logfc_comb": "2.03942722964989", "logfc.rank": "1", "sca.LRscore": "0.972381751733013", "sca.rank": "1", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "dccell", "target": "tcell", "ligand.complex": "LGALS1", "receptor.complex": "PTPRC", "aggregate_rank": "6.47705937586278e-05", "mean_rank": "148.5", "natmi.edge_specificity": "0.290504764066325", "natmi.rank": "264", "connectome.weight_sc": "1.55300517098916", "connectome.rank": "13", "logfc.logfc_comb": "1.90612368996995", "logfc.rank": "7", "sca.LRscore": "0.964765279713551", "sca.rank": "3", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "fibroblasts", "target": "fibroblasts", "ligand.complex": "SERPING1", "receptor.complex": "LRP1", "aggregate_rank": "7.63099551854278e-05", "mean_rank": "112.7", "natmi.edge_specificity": "0.839381215964968", "natmi.rank": "5", "connectome.weight_sc": "1.08238631816936", "connectome.rank": "50", "logfc.logfc_comb": "1.98443129394027", "logfc.rank": "4", "sca.LRscore": "0.944038750646906", "sca.rank": "49", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "HLA-B", "receptor.complex": "CD3D", "aggregate_rank": "0.000144104607991868", "mean_rank": "139.9", "natmi.edge_specificity": "0.320280247190603", "natmi.rank": "208", "connectome.weight_sc": "1.4238956843175", "connectome.rank": "17", "logfc.logfc_comb": "1.77958006311483", "logfc.rank": "15", "sca.LRscore": "0.964482271995108", "sca.rank": "4", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "dccell", "target": "dccell", "ligand.complex": "TNFSF13B", "receptor.complex": "HLA-DPB1", "aggregate_rank": "0.000167753949831371", "mean_rank": "116.3", "natmi.edge_specificity": "0.617216292906962", "natmi.rank": "59", "connectome.weight_sc": "2.10966355682161", "connectome.rank": "1", "logfc.logfc_comb": "1.92001482298885", "logfc.rank": "5", "sca.LRscore": "0.941904247646908", "sca.rank": "61", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "CD48", "receptor.complex": "CD2", "aggregate_rank": "0.000170841594260944", "mean_rank": "128.3", "natmi.edge_specificity": "0.820515257108016", "natmi.rank": "7", "connectome.weight_sc": "1.607686501318", "connectome.rank": "11", "logfc.logfc_comb": "1.73375537578497", "logfc.rank": "18", "sca.LRscore": "0.923938640593282", "sca.rank": "150", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "fibroblasts", "target": "tcell", "ligand.complex": "CXCL12", "receptor.complex": "CXCR4", "aggregate_rank": "0.000215666675957927", "mean_rank": "121.7", "natmi.edge_specificity": "0.605193980750234", "natmi.rank": "65", "connectome.weight_sc": "1.29518307175262", "connectome.rank": "32", "logfc.logfc_comb": "1.99114740009419", "logfc.rank": "3", "sca.LRscore": "0.943579730213939", "sca.rank": "53", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "HLA-C", "receptor.complex": "CD3D", "aggregate_rank": "0.000233751866320975", "mean_rank": "138.1", "natmi.edge_specificity": "0.3287852573934", "natmi.rank": "191", "connectome.weight_sc": "1.40362036675397", "connectome.rank": "20", "logfc.logfc_comb": "1.8005375112758", "logfc.rank": "13", "sca.LRscore": "0.959989488142393", "sca.rank": "11", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "B2M", "receptor.complex": "CD3D", "aggregate_rank": "0.00027025079946803", "mean_rank": "157.7", "natmi.edge_specificity": "0.274102458062019", "natmi.rank": "294", "connectome.weight_sc": "1.44055860584999", "connectome.rank": "16", "logfc.logfc_comb": "1.66875299697821", "logfc.rank": "21", "sca.LRscore": "0.970372755588256", "sca.rank": "2", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "HLA-A", "receptor.complex": "CD3D", "aggregate_rank": "0.000354143782905057", "mean_rank": "146.5", "natmi.edge_specificity": "0.314143401244718", "natmi.rank": "229", "connectome.weight_sc": "1.376725941051", "connectome.rank": "23", "logfc.logfc_comb": "1.7373332826936", "logfc.rank": "17", "sca.LRscore": "0.962052187645389", "sca.rank": "8", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "dccell", "target": "tcell", "ligand.complex": "LGALS1", "receptor.complex": "CD69", "aggregate_rank": "0.00045363005541154", "mean_rank": "137.9", "natmi.edge_specificity": "0.352130327774309", "natmi.rank": "170", "connectome.weight_sc": "1.37941033077773", "connectome.rank": "22", "logfc.logfc_comb": "1.64933065079247", "logfc.rank": "25", "sca.LRscore": "0.955789634690559", "sca.rank": "17", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "fibroblasts", "target": "tcell", "ligand.complex": "LGALS1", "receptor.complex": "PTPRC", "aggregate_rank": "0.000634865769378251", "mean_rank": "177.9", "natmi.edge_specificity": "0.227669988456308", "natmi.rank": "387", "connectome.weight_sc": "1.33958104756478", "connectome.rank": "28", "logfc.logfc_comb": "1.90135924541223", "logfc.rank": "9", "sca.LRscore": "0.960379865480724", "sca.rank": "10", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "fibroblasts", "target": "dccell", "ligand.complex": "APP", "receptor.complex": "CD74", "aggregate_rank": "0.000704438608584337", "mean_rank": "133.9", "natmi.edge_specificity": "0.37875094817432", "natmi.rank": "160", "connectome.weight_sc": "1.47358505211075", "connectome.rank": "15", "logfc.logfc_comb": "1.88216745980975", "logfc.rank": "10", "sca.LRscore": "0.950845515631263", "sca.rank": "29", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "fibroblasts", "target": "fibroblasts", "ligand.complex": "C3", "receptor.complex": "LRP1", "aggregate_rank": "0.00127363108022735", "mean_rank": "128.1", "natmi.edge_specificity": "0.845932998840348", "natmi.rank": "4", "connectome.weight_sc": "0.972675899633455", "connectome.rank": "68", "logfc.logfc_comb": "1.86150325443815", "logfc.rank": "11", "sca.LRscore": "0.932936694382018", "sca.rank": "102", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "dccell", "target": "tcell", "ligand.complex": "HLA-B", "receptor.complex": "CD3D", "aggregate_rank": "0.00169136721757983", "mean_rank": "150.9", "natmi.edge_specificity": "0.312917347784303", "natmi.rank": "233", "connectome.weight_sc": "1.40106756881231", "connectome.rank": "21", "logfc.logfc_comb": "1.54869736935503", "logfc.rank": "39", "sca.LRscore": "0.964081759744505", "sca.rank": "6", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "keratinocytes", "target": "tcell", "ligand.complex": "S100A8", "receptor.complex": "CD69", "aggregate_rank": "0.00171273291608949", "mean_rank": "148.1", "natmi.edge_specificity": "0.527602114527879", "natmi.rank": "90", "connectome.weight_sc": "0.895492890885429", "connectome.rank": "83", "logfc.logfc_comb": "1.99682342962578", "logfc.rank": "2", "sca.LRscore": "0.931974704381234", "sca.rank": "110", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "tcell", "target": "tcell", "ligand.complex": "LGALS1", "receptor.complex": "PTPRC", "aggregate_rank": "0.00196006555337549", "mean_rank": "216.3", "natmi.edge_specificity": "0.1770694050538", "natmi.rank": "533", "connectome.weight_sc": "1.16771148882761", "connectome.rank": "41", "logfc.logfc_comb": "1.56319572090915", "logfc.rank": "34", "sca.LRscore": "0.955311179901271", "sca.rank": "18", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "fibroblasts", "target": "tcell", "ligand.complex": "LGALS1", "receptor.complex": "CD69", "aggregate_rank": "0.00210428160282567", "mean_rank": "168.9", "natmi.edge_specificity": "0.275966240750494", "natmi.rank": "289", "connectome.weight_sc": "1.16598620735335", "connectome.rank": "42", "logfc.logfc_comb": "1.64456620623475", "logfc.rank": "26", "sca.LRscore": "0.95034458365691", "sca.rank": "32", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "dccell", "target": "dccell", "ligand.complex": "HLA-DRA", "receptor.complex": "CD4", "aggregate_rank": "0.00224445945128765", "mean_rank": "159.3", "natmi.edge_specificity": "0.457428586670599", "natmi.rank": "125", "connectome.weight_sc": "1.83675655872694", "connectome.rank": "6", "logfc.logfc_comb": "1.9017845966256", "logfc.rank": "8", "sca.LRscore": "0.913776354726986", "sca.rank": "202", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}, {"source": "fibroblasts", "target": "fibroblasts", "ligand.complex": "C3", "receptor.complex": "IFITM1", "aggregate_rank": "0.00225480048598508", "mean_rank": "145.5", "natmi.edge_specificity": "0.47073199947014", "natmi.rank": "118", "connectome.weight_sc": "0.905765779197255", "connectome.rank": "81", "logfc.logfc_comb": "1.79589528880941", "logfc.rank": "14", "sca.LRscore": "0.942387102478687", "sca.rank": "59", "cellphonedb.pvalue": "0", "cellphonedb.rank": "455.5"}], "raw_rows": [{"natmi.source": "dccell", "natmi.target": "fibroblasts", "natmi.ligand.complex": "C1QB", "natmi.ligand": "C1QB", "natmi.receptor.complex": "LRP1", "natmi.receptor": "LRP1", "natmi.receptor.prop": "0.415898617511521", "natmi.ligand.prop": "0.105398457583548", "natmi.ligand.expr": "0.241335287667668", "natmi.receptor.expr": "1.22975875222815", "natmi.ligand.sum": "0.247374806665601", "natmi.receptor.sum": "1.37310776622898", "natmi.prod_weight": "0.296784182230813", "natmi.edge_specificity": "0.873736863482717", "connectome.source": "dccell", "connectome.target": "fibroblasts", "connectome.ligand.complex": "C1QB", "connectome.ligand": "C1QB", "connectome.receptor.complex": "LRP1", "connectome.receptor": "LRP1", "connectome.receptor.prop": "0.415898617511521", "connectome.ligand.prop": "0.105398457583548", "connectome.ligand.scaled": "1.20157920679139", "connectome.receptor.scaled": "1.02737977805504", "connectome.weight_sc": "1.11447949242321", "logfc.source": "dccell", "logfc.target": "fibroblasts", "logfc.ligand.complex": "C1QB", "logfc.ligand": "C1QB", "logfc.receptor.complex": "LRP1", "logfc.receptor": "LRP1", "logfc.receptor.prop": "0.415898617511521", "logfc.ligand.prop": "0.105398457583548", "logfc.ligand.log2FC": "0.56237606881855", "logfc.receptor.log2FC": "1.92888644732738", "logfc.logfc_comb": "1.24563125807296", "sca.source": "dccell", "sca.target": "fibroblasts", "sca.ligand.complex": "C1QB", "sca.ligand": "C1QB", "sca.receptor.complex": "LRP1", "sca.receptor": "LRP1", "sca.receptor.prop": "0.415898617511521", "sca.ligand.prop": "0.105398457583548", "sca.ligand.expr": "0.241335287667668", "sca.receptor.expr": "1.22975875222815", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.873862387920927", "cellphonedb.source": "dccell", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "C1QB", "cellphonedb.ligand": "C1QB", "cellphonedb.receptor.complex": "LRP1", "cellphonedb.receptor": "LRP1", "cellphonedb.receptor.prop": "0.415898617511521", "cellphonedb.ligand.prop": "0.105398457583548", "cellphonedb.ligand.expr": "0.241335287667668", "cellphonedb.receptor.expr": "1.22975875222815", "cellphonedb.lr.mean": "0.735547019947911", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "dccell", "natmi.ligand.complex": "CD274", "natmi.ligand": "CD274", "natmi.receptor.complex": "CD80", "natmi.receptor": "CD80", "natmi.receptor.prop": "0.115038560411311", "natmi.ligand.prop": "0.154884318766067", "natmi.ligand.expr": "0.125959738445076", "natmi.receptor.expr": "0.0836691669221179", "natmi.ligand.sum": "0.141555238841434", "natmi.receptor.sum": "0.0860054034387692", "natmi.prod_weight": "0.0105389463814274", "natmi.edge_specificity": "0.865656333180603", "connectome.source": "dccell", "connectome.target": "dccell", "connectome.ligand.complex": "CD274", "connectome.ligand": "CD274", "connectome.receptor.complex": "CD80", "connectome.receptor": "CD80", "connectome.receptor.prop": "0.115038560411311", "connectome.ligand.prop": "0.154884318766067", "connectome.ligand.scaled": "0.856569090124085", "connectome.receptor.scaled": "1.0363594437185", "connectome.weight_sc": "0.946464266921292", "logfc.source": "dccell", "logfc.target": "dccell", "logfc.ligand.complex": "CD274", "logfc.ligand": "CD274", "logfc.receptor.complex": "CD80", "logfc.receptor": "CD80", "logfc.receptor.prop": "0.115038560411311", "logfc.ligand.prop": "0.154884318766067", "logfc.ligand.log2FC": "0.180889872693382", "logfc.receptor.log2FC": "0.125088874775536", "logfc.logfc_comb": "0.152989373734459", "sca.source": "dccell", "sca.target": "dccell", "sca.ligand.complex": "CD274", "sca.ligand": "CD274", "sca.receptor.complex": "CD80", "sca.receptor": "CD80", "sca.receptor.prop": "0.115038560411311", "sca.ligand.prop": "0.154884318766067", "sca.ligand.expr": "0.125959738445076", "sca.receptor.expr": "0.0836691669221179", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.566254488754399", "cellphonedb.source": "dccell", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "CD274", "cellphonedb.ligand": "CD274", "cellphonedb.receptor.complex": "CD80", "cellphonedb.receptor": "CD80", "cellphonedb.receptor.prop": "0.115038560411311", "cellphonedb.ligand.prop": "0.154884318766067", "cellphonedb.ligand.expr": "0.125959738445076", "cellphonedb.receptor.expr": "0.0836691669221179", "cellphonedb.lr.mean": "0.104814452683597", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "fibroblasts", "natmi.ligand.complex": "GPC3", "natmi.ligand": "GPC3", "natmi.receptor.complex": "LRP1", "natmi.receptor": "LRP1", "natmi.receptor.prop": "0.415898617511521", "natmi.ligand.prop": "0.167914746543779", "natmi.ligand.expr": "0.466408224025258", "natmi.receptor.expr": "1.22975875222815", "natmi.ligand.sum": "0.485829375212973", "natmi.receptor.sum": "1.37310776622898", "natmi.prod_weight": "0.57356959560625", "natmi.edge_specificity": "0.859800568134305", "connectome.source": "fibroblasts", "connectome.target": "fibroblasts", "connectome.ligand.complex": "GPC3", "connectome.ligand": "GPC3", "connectome.receptor.complex": "LRP1", "connectome.receptor": "LRP1", "connectome.receptor.prop": "0.415898617511521", "connectome.ligand.prop": "0.167914746543779", "connectome.ligand.scaled": "0.642279219368719", "connectome.receptor.scaled": "1.02737977805504", "connectome.weight_sc": "0.834829498711878", "logfc.source": "fibroblasts", "logfc.target": "fibroblasts", "logfc.ligand.complex": "GPC3", "logfc.ligand": "GPC3", "logfc.receptor.complex": "LRP1", "logfc.receptor": "LRP1", "logfc.receptor.prop": "0.415898617511521", "logfc.ligand.prop": "0.167914746543779", "logfc.ligand.log2FC": "0.989027423710686", "logfc.receptor.log2FC": "1.92888644732738", "logfc.logfc_comb": "1.45895693551903", "sca.source": "fibroblasts", "sca.target": "fibroblasts", "sca.ligand.complex": "GPC3", "sca.ligand": "GPC3", "sca.receptor.complex": "LRP1", "sca.receptor": "LRP1", "sca.receptor.prop": "0.415898617511521", "sca.ligand.prop": "0.167914746543779", "sca.ligand.expr": "0.466408224025258", "sca.receptor.expr": "1.22975875222815", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.905935421669655", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "GPC3", "cellphonedb.ligand": "GPC3", "cellphonedb.receptor.complex": "LRP1", "cellphonedb.receptor": "LRP1", "cellphonedb.receptor.prop": "0.415898617511521", "cellphonedb.ligand.prop": "0.167914746543779", "cellphonedb.ligand.expr": "0.466408224025258", "cellphonedb.receptor.expr": "1.22975875222815", "cellphonedb.lr.mean": "0.848083488126706", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "fibroblasts", "natmi.ligand.complex": "C3", "natmi.ligand": "C3", "natmi.receptor.complex": "LRP1", "natmi.receptor": "LRP1", "natmi.receptor.prop": "0.415898617511521", "natmi.ligand.prop": "0.315524193548387", "natmi.ligand.expr": "0.97310203677119", "natmi.receptor.expr": "1.22975875222815", "natmi.ligand.sum": "1.0302383533139", "natmi.receptor.sum": "1.37310776622898", "natmi.prod_weight": "1.19668074653041", "natmi.edge_specificity": "0.845932998840348", "connectome.source": "fibroblasts", "connectome.target": "fibroblasts", "connectome.ligand.complex": "C3", "connectome.ligand": "C3", "connectome.receptor.complex": "LRP1", "connectome.receptor": "LRP1", "connectome.receptor.prop": "0.415898617511521", "connectome.ligand.prop": "0.315524193548387", "connectome.ligand.scaled": "0.917972021211872", "connectome.receptor.scaled": "1.02737977805504", "connectome.weight_sc": "0.972675899633455", "logfc.source": "fibroblasts", "logfc.target": "fibroblasts", "logfc.ligand.complex": "C3", "logfc.ligand": "C3", "logfc.receptor.complex": "LRP1", "logfc.receptor": "LRP1", "logfc.receptor.prop": "0.415898617511521", "logfc.ligand.prop": "0.315524193548387", "logfc.ligand.log2FC": "1.79412006154893", "logfc.receptor.log2FC": "1.92888644732738", "logfc.logfc_comb": "1.86150325443815", "sca.source": "fibroblasts", "sca.target": "fibroblasts", "sca.ligand.complex": "C3", "sca.ligand": "C3", "sca.receptor.complex": "LRP1", "sca.receptor": "LRP1", "sca.receptor.prop": "0.415898617511521", "sca.ligand.prop": "0.315524193548387", "sca.ligand.expr": "0.97310203677119", "sca.receptor.expr": "1.22975875222815", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.932936694382018", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "C3", "cellphonedb.ligand": "C3", "cellphonedb.receptor.complex": "LRP1", "cellphonedb.receptor": "LRP1", "cellphonedb.receptor.prop": "0.415898617511521", "cellphonedb.ligand.prop": "0.315524193548387", "cellphonedb.ligand.expr": "0.97310203677119", "cellphonedb.receptor.expr": "1.22975875222815", "cellphonedb.lr.mean": "1.10143039449967", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "fibroblasts", "natmi.ligand.complex": "SERPING1", "natmi.ligand": "SERPING1", "natmi.receptor.complex": "LRP1", "natmi.receptor": "LRP1", "natmi.receptor.prop": "0.415898617511521", "natmi.ligand.prop": "0.485167050691244", "natmi.ligand.expr": "1.4309642495284", "natmi.receptor.expr": "1.22975875222815", "natmi.ligand.sum": "1.52680943903249", "natmi.receptor.sum": "1.37310776622898", "natmi.prod_weight": "1.75974080998315", "natmi.edge_specificity": "0.839381215964968", "connectome.source": "fibroblasts", "connectome.target": "fibroblasts", "connectome.ligand.complex": "SERPING1", "connectome.ligand": "SERPING1", "connectome.receptor.complex": "LRP1", "connectome.receptor": "LRP1", "connectome.receptor.prop": "0.415898617511521", "connectome.ligand.prop": "0.485167050691244", "connectome.ligand.scaled": "1.13739285828369", "connectome.receptor.scaled": "1.02737977805504", "connectome.weight_sc": "1.08238631816936", "logfc.source": "fibroblasts", "logfc.target": "fibroblasts", "logfc.ligand.complex": "SERPING1", "logfc.ligand": "SERPING1", "logfc.receptor.complex": "LRP1", "logfc.receptor": "LRP1", "logfc.receptor.prop": "0.415898617511521", "logfc.ligand.prop": "0.485167050691244", "logfc.ligand.log2FC": "2.03997614055317", "logfc.receptor.log2FC": "1.92888644732738", "logfc.logfc_comb": "1.98443129394027", "sca.source": "fibroblasts", "sca.target": "fibroblasts", "sca.ligand.complex": "SERPING1", "sca.ligand": "SERPING1", "sca.receptor.complex": "LRP1", "sca.receptor": "LRP1", "sca.receptor.prop": "0.415898617511521", "sca.ligand.prop": "0.485167050691244", "sca.ligand.expr": "1.4309642495284", "sca.receptor.expr": "1.22975875222815", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.944038750646906", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "SERPING1", "cellphonedb.ligand": "SERPING1", "cellphonedb.receptor.complex": "LRP1", "cellphonedb.receptor": "LRP1", "cellphonedb.receptor.prop": "0.415898617511521", "cellphonedb.ligand.prop": "0.485167050691244", "cellphonedb.ligand.expr": "1.4309642495284", "cellphonedb.receptor.expr": "1.22975875222815", "cellphonedb.lr.mean": "1.33036150087828", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "fibroblasts", "natmi.ligand.complex": "APOD", "natmi.ligand": "APOD", "natmi.receptor.complex": "LEPR", "natmi.receptor": "LEPR", "natmi.receptor.prop": "0.121255760368664", "natmi.ligand.prop": "0.54176267281106", "natmi.ligand.expr": "1.76884071698176", "natmi.receptor.expr": "0.313051639733888", "natmi.ligand.sum": "1.86578763021265", "natmi.receptor.sum": "0.357405747732629", "natmi.prod_weight": "0.553738486879206", "natmi.edge_specificity": "0.830387814869384", "connectome.source": "fibroblasts", "connectome.target": "fibroblasts", "connectome.ligand.complex": "APOD", "connectome.ligand": "APOD", "connectome.receptor.complex": "LEPR", "connectome.receptor": "LEPR", "connectome.receptor.prop": "0.121255760368664", "connectome.ligand.prop": "0.54176267281106", "connectome.ligand.scaled": "1.21790040128268", "connectome.receptor.scaled": "0.531641349230763", "connectome.weight_sc": "0.874770875256723", "logfc.source": "fibroblasts", "logfc.target": "fibroblasts", "logfc.ligand.complex": "APOD", "logfc.ligand": "APOD", "logfc.receptor.complex": "LEPR", "logfc.receptor": "LEPR", "logfc.receptor.prop": "0.121255760368664", "logfc.ligand.prop": "0.54176267281106", "logfc.ligand.log2FC": "2.44938210493756", "logfc.receptor.log2FC": "0.636379892937321", "logfc.logfc_comb": "1.54288099893744", "sca.source": "fibroblasts", "sca.target": "fibroblasts", "sca.ligand.complex": "APOD", "sca.ligand": "APOD", "sca.receptor.complex": "LEPR", "sca.receptor": "LEPR", "sca.receptor.prop": "0.121255760368664", "sca.ligand.prop": "0.54176267281106", "sca.ligand.expr": "1.76884071698176", "sca.receptor.expr": "0.313051639733888", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.904425431871116", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "APOD", "cellphonedb.ligand": "APOD", "cellphonedb.receptor.complex": "LEPR", "cellphonedb.receptor": "LEPR", "cellphonedb.receptor.prop": "0.121255760368664", "cellphonedb.ligand.prop": "0.54176267281106", "cellphonedb.ligand.expr": "1.76884071698176", "cellphonedb.receptor.expr": "0.313051639733888", "cellphonedb.lr.mean": "1.04094617835782", "cellphonedb.pvalue": "0"}, {"natmi.source": "tcell", "natmi.target": "tcell", "natmi.ligand.complex": "CD48", "natmi.ligand": "CD48", "natmi.receptor.complex": "CD2", "natmi.receptor": "CD2", "natmi.receptor.prop": "0.437881219903692", "natmi.ligand.prop": "0.286035313001605", "natmi.ligand.expr": "0.72843402306362", "natmi.receptor.expr": "1.2525980712981", "natmi.ligand.sum": "0.842649303851501", "natmi.receptor.sum": "1.31967938821319", "natmi.prod_weight": "0.912435052357409", "natmi.edge_specificity": "0.820515257108016", "connectome.source": "tcell", "connectome.target": "tcell", "connectome.ligand.complex": "CD48", "connectome.ligand": "CD48", "connectome.receptor.complex": "CD2", "connectome.receptor": "CD2", "connectome.receptor.prop": "0.437881219903692", "connectome.ligand.prop": "0.286035313001605", "connectome.ligand.scaled": "1.39523289803167", "connectome.receptor.scaled": "1.82014010460432", "connectome.weight_sc": "1.607686501318", "logfc.source": "tcell", "logfc.target": "tcell", "logfc.ligand.complex": "CD48", "logfc.ligand": "CD48", "logfc.receptor.complex": "CD2", "logfc.receptor": "CD2", "logfc.receptor.prop": "0.437881219903692", "logfc.ligand.prop": "0.286035313001605", "logfc.ligand.log2FC": "1.42474913869291", "logfc.receptor.log2FC": "2.04276161287702", "logfc.logfc_comb": "1.73375537578497", "sca.source": "tcell", "sca.target": "tcell", "sca.ligand.complex": "CD48", "sca.ligand": "CD48", "sca.receptor.complex": "CD2", "sca.receptor": "CD2", "sca.receptor.prop": "0.437881219903692", "sca.ligand.prop": "0.286035313001605", "sca.ligand.expr": "0.72843402306362", "sca.receptor.expr": "1.2525980712981", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.923938640593282", "cellphonedb.source": "tcell", "cellphonedb.target": "tcell", "cellphonedb.ligand.complex": "CD48", "cellphonedb.ligand": "CD48", "cellphonedb.receptor.complex": "CD2", "cellphonedb.receptor": "CD2", "cellphonedb.receptor.prop": "0.437881219903692", "cellphonedb.ligand.prop": "0.286035313001605", "cellphonedb.ligand.expr": "0.72843402306362", "cellphonedb.receptor.expr": "1.2525980712981", "cellphonedb.lr.mean": "0.990516047180862", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "keratinocytes", "natmi.ligand.complex": "GPC3", "natmi.ligand": "GPC3", "natmi.receptor.complex": "VSIG10L", "natmi.receptor": "VSIG10L", "natmi.receptor.prop": "0.104941013870379", "natmi.ligand.prop": "0.167914746543779", "natmi.ligand.expr": "0.466408224025258", "natmi.receptor.expr": "0.116175371951904", "natmi.ligand.sum": "0.485829375212973", "natmi.receptor.sum": "0.138048902686594", "natmi.prod_weight": "0.0541851489075613", "natmi.edge_specificity": "0.80791103829626", "connectome.source": "fibroblasts", "connectome.target": "keratinocytes", "connectome.ligand.complex": "GPC3", "connectome.ligand": "GPC3", "connectome.receptor.complex": "VSIG10L", "connectome.receptor": "VSIG10L", "connectome.receptor.prop": "0.104941013870379", "connectome.ligand.prop": "0.167914746543779", "connectome.ligand.scaled": "0.642279219368719", "connectome.receptor.scaled": "0.118400673973661", "connectome.weight_sc": "0.38033994667119", "logfc.source": "fibroblasts", "logfc.target": "keratinocytes", "logfc.ligand.complex": "GPC3", "logfc.ligand": "GPC3", "logfc.receptor.complex": "VSIG10L", "logfc.receptor": "VSIG10L", "logfc.receptor.prop": "0.104941013870379", "logfc.ligand.prop": "0.167914746543779", "logfc.ligand.log2FC": "0.989027423710686", "logfc.receptor.log2FC": "0.205634675721399", "logfc.logfc_comb": "0.597331049716042", "sca.source": "fibroblasts", "sca.target": "keratinocytes", "sca.ligand.complex": "GPC3", "sca.ligand": "GPC3", "sca.receptor.complex": "VSIG10L", "sca.receptor": "VSIG10L", "sca.receptor.prop": "0.104941013870379", "sca.ligand.prop": "0.167914746543779", "sca.ligand.expr": "0.466408224025258", "sca.receptor.expr": "0.116175371951904", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.747486261185833", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "GPC3", "cellphonedb.ligand": "GPC3", "cellphonedb.receptor.complex": "VSIG10L", "cellphonedb.receptor": "VSIG10L", "cellphonedb.receptor.prop": "0.104941013870379", "cellphonedb.ligand.prop": "0.167914746543779", "cellphonedb.ligand.expr": "0.466408224025258", "cellphonedb.receptor.expr": "0.116175371951904", "cellphonedb.lr.mean": "0.291291797988581", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "dccell", "natmi.ligand.complex": "LGALS9", "natmi.ligand": "LGALS9", "natmi.receptor.complex": "HAVCR2", "natmi.receptor": "HAVCR2", "natmi.receptor.prop": "0.112467866323907", "natmi.ligand.prop": "0.354113110539846", "natmi.ligand.expr": "0.413302673490036", "natmi.receptor.expr": "0.120515792969452", "natmi.ligand.sum": "0.480601793437177", "natmi.receptor.sum": "0.130415262288588", "natmi.prod_weight": "0.0498094994320462", "natmi.edge_specificity": "0.794691139790597", "connectome.source": "dccell", "connectome.target": "dccell", "connectome.ligand.complex": "LGALS9", "connectome.ligand": "LGALS9", "connectome.receptor.complex": "HAVCR2", "connectome.receptor": "HAVCR2", "connectome.receptor.prop": "0.112467866323907", "connectome.ligand.prop": "0.354113110539846", "connectome.ligand.scaled": "1.49827632951188", "connectome.receptor.scaled": "0.966564940875158", "connectome.weight_sc": "1.23242063519352", "logfc.source": "dccell", "logfc.target": "dccell", "logfc.ligand.complex": "LGALS9", "logfc.ligand": "LGALS9", "logfc.receptor.complex": "HAVCR2", "logfc.receptor": "HAVCR2", "logfc.receptor.prop": "0.112467866323907", "logfc.ligand.prop": "0.354113110539846", "logfc.ligand.log2FC": "0.595829465488114", "logfc.receptor.log2FC": "0.200142756798393", "logfc.logfc_comb": "0.397986111143253", "sca.source": "dccell", "sca.target": "dccell", "sca.ligand.complex": "LGALS9", "sca.ligand": "LGALS9", "sca.receptor.complex": "HAVCR2", "sca.receptor": "HAVCR2", "sca.receptor.prop": "0.112467866323907", "sca.ligand.prop": "0.354113110539846", "sca.ligand.expr": "0.413302673490036", "sca.receptor.expr": "0.120515792969452", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.73945728411791", "cellphonedb.source": "dccell", "cellphonedb.target": "dccell", "cellphonedb.ligand.complex": "LGALS9", "cellphonedb.ligand": "LGALS9", "cellphonedb.receptor.complex": "HAVCR2", "cellphonedb.receptor": "HAVCR2", "cellphonedb.receptor.prop": "0.112467866323907", "cellphonedb.ligand.prop": "0.354113110539846", "cellphonedb.ligand.expr": "0.413302673490036", "cellphonedb.receptor.expr": "0.120515792969452", "cellphonedb.lr.mean": "0.266909233229744", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "fibroblasts", "natmi.ligand.complex": "MMP2", "natmi.ligand": "MMP2", "natmi.receptor.complex": "FGFR1", "natmi.receptor": "FGFR1", "natmi.receptor.prop": "0.229694700460829", "natmi.ligand.prop": "0.320996543778802", "natmi.ligand.expr": "0.920078430457202", "natmi.receptor.expr": "0.619217669797864", "natmi.ligand.sum": "0.943582515527983", "natmi.receptor.sum": "0.761269844854825", "natmi.prod_weight": "0.569728821738985", "natmi.edge_specificity": "0.793139681276594", "connectome.source": "fibroblasts", "connectome.target": "fibroblasts", "connectome.ligand.complex": "MMP2", "connectome.ligand": "MMP2", "connectome.receptor.complex": "FGFR1", "connectome.receptor": "FGFR1", "connectome.receptor.prop": "0.229694700460829", "connectome.ligand.prop": "0.320996543778802", "connectome.ligand.scaled": "0.934481705605929", "connectome.receptor.scaled": "0.605473839101091", "connectome.weight_sc": "0.76997777235351", "logfc.source": "fibroblasts", "logfc.target": "fibroblasts", "logfc.ligand.complex": "MMP2", "logfc.ligand": "MMP2", "logfc.receptor.complex": "FGFR1", "logfc.receptor": "FGFR1", "logfc.receptor.prop": "0.229694700460829", "logfc.ligand.prop": "0.320996543778802", "logfc.ligand.log2FC": "1.58629203493156", "logfc.receptor.log2FC": "1.0306591690297", "logfc.logfc_comb": "1.30847560198063", "sca.source": "fibroblasts", "sca.target": "fibroblasts", "sca.ligand.complex": "MMP2", "sca.ligand": "MMP2", "sca.receptor.complex": "FGFR1", "sca.receptor": "FGFR1", "sca.receptor.prop": "0.229694700460829", "sca.ligand.prop": "0.320996543778802", "sca.ligand.expr": "0.920078430457202", "sca.receptor.expr": "0.619217669797864", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.905648755552376", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "MMP2", "cellphonedb.ligand": "MMP2", "cellphonedb.receptor.complex": "FGFR1", "cellphonedb.receptor": "FGFR1", "cellphonedb.receptor.prop": "0.229694700460829", "cellphonedb.ligand.prop": "0.320996543778802", "cellphonedb.ligand.expr": "0.920078430457202", "cellphonedb.receptor.expr": "0.619217669797864", "cellphonedb.lr.mean": "0.769648050127533", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "fibroblasts", "natmi.ligand.complex": "MMP9", "natmi.ligand": "MMP9", "natmi.receptor.complex": "LRP1", "natmi.receptor": "LRP1", "natmi.receptor.prop": "0.415898617511521", "natmi.ligand.prop": "0.13560411311054", "natmi.ligand.expr": "0.25968858226955", "natmi.receptor.expr": "1.22975875222815", "natmi.ligand.sum": "0.293725860819132", "natmi.receptor.sum": "1.37310776622898", "natmi.prod_weight": "0.319354306899701", "natmi.edge_specificity": "0.791819091497462", "connectome.source": "dccell", "connectome.target": "fibroblasts", "connectome.ligand.complex": "MMP9", "connectome.ligand": "MMP9", "connectome.receptor.complex": "LRP1", "connectome.receptor": "LRP1", "connectome.receptor.prop": "0.415898617511521", "connectome.ligand.prop": "0.13560411311054", "connectome.ligand.scaled": "1.02400031258909", "connectome.receptor.scaled": "1.02737977805504", "connectome.weight_sc": "1.02569004532206", "logfc.source": "dccell", "logfc.target": "fibroblasts", "logfc.ligand.complex": "MMP9", "logfc.ligand": "MMP9", "logfc.receptor.complex": "LRP1", "logfc.receptor": "LRP1", "logfc.receptor.prop": "0.415898617511521", "logfc.ligand.prop": "0.13560411311054", "logfc.ligand.log2FC": "0.544809892081087", "logfc.receptor.log2FC": "1.92888644732738", "logfc.logfc_comb": "1.23684816970423", "sca.source": "dccell", "sca.target": "fibroblasts", "sca.ligand.complex": "MMP9", "sca.ligand": "MMP9", "sca.receptor.complex": "LRP1", "sca.receptor": "LRP1", "sca.receptor.prop": "0.415898617511521", "sca.ligand.prop": "0.13560411311054", "sca.ligand.expr": "0.25968858226955", "sca.receptor.expr": "1.22975875222815", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.877846941673033", "cellphonedb.source": "dccell", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "MMP9", "cellphonedb.ligand": "MMP9", "cellphonedb.receptor.complex": "LRP1", "cellphonedb.receptor": "LRP1", "cellphonedb.receptor.prop": "0.415898617511521", "cellphonedb.ligand.prop": "0.13560411311054", "cellphonedb.ligand.expr": "0.25968858226955", "cellphonedb.receptor.expr": "1.22975875222815", "cellphonedb.lr.mean": "0.744723667248852", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "keratinocytes", "natmi.ligand.complex": "COL6A3", "natmi.ligand": "COL6A3", "natmi.receptor.complex": "SDC1", "natmi.receptor": "SDC1", "natmi.receptor.prop": "0.195024433585073", "natmi.ligand.prop": "0.329781105990783", "natmi.ligand.expr": "0.962688176594914", "natmi.receptor.expr": "0.384993244925724", "natmi.ligand.sum": "1.00601269385491", "natmi.receptor.sum": "0.471396345189387", "natmi.prod_weight": "0.370628444958904", "natmi.edge_specificity": "0.781536158270822", "connectome.source": "fibroblasts", "connectome.target": "keratinocytes", "connectome.ligand.complex": "COL6A3", "connectome.ligand": "COL6A3", "connectome.receptor.complex": "SDC1", "connectome.receptor": "SDC1", "connectome.receptor.prop": "0.195024433585073", "connectome.ligand.prop": "0.329781105990783", "connectome.ligand.scaled": "0.930610574971232", "connectome.receptor.scaled": "0.185067277917363", "connectome.weight_sc": "0.557838926444298", "logfc.source": "fibroblasts", "logfc.target": "keratinocytes", "logfc.ligand.complex": "COL6A3", "logfc.ligand": "COL6A3", "logfc.receptor.complex": "SDC1", "logfc.receptor": "SDC1", "logfc.receptor.prop": "0.195024433585073", "logfc.ligand.prop": "0.329781105990783", "logfc.ligand.log2FC": "1.70963960002752", "logfc.receptor.log2FC": "0.603817839414542", "logfc.logfc_comb": "1.15672871972103", "sca.source": "fibroblasts", "sca.target": "keratinocytes", "sca.ligand.complex": "COL6A3", "sca.ligand": "COL6A3", "sca.receptor.complex": "SDC1", "sca.receptor": "SDC1", "sca.receptor.prop": "0.195024433585073", "sca.ligand.prop": "0.329781105990783", "sca.ligand.expr": "0.962688176594914", "sca.receptor.expr": "0.384993244925724", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.885608364529167", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "COL6A3", "cellphonedb.ligand": "COL6A3", "cellphonedb.receptor.complex": "SDC1", "cellphonedb.receptor": "SDC1", "cellphonedb.receptor.prop": "0.195024433585073", "cellphonedb.ligand.prop": "0.329781105990783", "cellphonedb.ligand.expr": "0.962688176594914", "cellphonedb.receptor.expr": "0.384993244925724", "cellphonedb.lr.mean": "0.673840710760319", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "fibroblasts", "natmi.ligand.complex": "EFEMP2", "natmi.ligand": "EFEMP2", "natmi.receptor.complex": "PLSCR4", "natmi.receptor": "PLSCR4", "natmi.receptor.prop": "0.122983870967742", "natmi.ligand.prop": "0.112327188940092", "natmi.ligand.expr": "0.287126805239867", "natmi.receptor.expr": "0.317348160139618", "natmi.ligand.sum": "0.329566594770149", "natmi.receptor.sum": "0.355129443343862", "natmi.prod_weight": "0.0911191633696383", "natmi.edge_specificity": "0.778538077305562", "connectome.source": "fibroblasts", "connectome.target": "fibroblasts", "connectome.ligand.complex": "EFEMP2", "connectome.ligand": "EFEMP2", "connectome.receptor.complex": "PLSCR4", "connectome.receptor": "PLSCR4", "connectome.receptor.prop": "0.122983870967742", "connectome.ligand.prop": "0.112327188940092", "connectome.ligand.scaled": "0.465205015375053", "connectome.receptor.scaled": "0.48710028616713", "connectome.weight_sc": "0.476152650771091", "logfc.source": "fibroblasts", "logfc.target": "fibroblasts", "logfc.ligand.complex": "EFEMP2", "logfc.ligand": "EFEMP2", "logfc.receptor.complex": "PLSCR4", "logfc.receptor": "PLSCR4", "logfc.receptor.prop": "0.122983870967742", "logfc.ligand.prop": "0.112327188940092", "logfc.ligand.log2FC": "0.639203932169005", "logfc.receptor.log2FC": "0.67225363663727", "logfc.logfc_comb": "0.655728784403138", "sca.source": "fibroblasts", "sca.target": "fibroblasts", "sca.ligand.complex": "EFEMP2", "sca.ligand": "EFEMP2", "sca.receptor.complex": "PLSCR4", "sca.receptor": "PLSCR4", "sca.receptor.prop": "0.122983870967742", "sca.ligand.prop": "0.112327188940092", "sca.ligand.expr": "0.287126805239867", "sca.receptor.expr": "0.317348160139618", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.793332450330419", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "EFEMP2", "cellphonedb.ligand": "EFEMP2", "cellphonedb.receptor.complex": "PLSCR4", "cellphonedb.receptor": "PLSCR4", "cellphonedb.receptor.prop": "0.122983870967742", "cellphonedb.ligand.prop": "0.112327188940092", "cellphonedb.ligand.expr": "0.287126805239867", "cellphonedb.receptor.expr": "0.317348160139618", "cellphonedb.lr.mean": "0.302237482689743", "cellphonedb.pvalue": "0"}, {"natmi.source": "dccell", "natmi.target": "fibroblasts", "natmi.ligand.complex": "LGALS9", "natmi.ligand": "LGALS9", "natmi.receptor.complex": "LRP1", "natmi.receptor": "LRP1", "natmi.receptor.prop": "0.415898617511521", "natmi.ligand.prop": "0.354113110539846", "natmi.ligand.expr": "0.413302673490036", "natmi.receptor.expr": "1.22975875222815", "natmi.ligand.sum": "0.480601793437177", "natmi.receptor.sum": "1.37310776622898", "natmi.prod_weight": "0.508262580043667", "natmi.edge_specificity": "0.770190444355844", "connectome.source": "dccell", "connectome.target": "fibroblasts", "connectome.ligand.complex": "LGALS9", "connectome.ligand": "LGALS9", "connectome.receptor.complex": "LRP1", "connectome.receptor": "LRP1", "connectome.receptor.prop": "0.415898617511521", "connectome.ligand.prop": "0.354113110539846", "connectome.ligand.scaled": "1.49827632951188", "connectome.receptor.scaled": "1.02737977805504", "connectome.weight_sc": "1.26282805378346", "logfc.source": "dccell", "logfc.target": "fibroblasts", "logfc.ligand.complex": "LGALS9", "logfc.ligand": "LGALS9", "logfc.receptor.complex": "LRP1", "logfc.receptor": "LRP1", "logfc.receptor.prop": "0.415898617511521", "logfc.ligand.prop": "0.354113110539846", "logfc.ligand.log2FC": "0.595829465488114", "logfc.receptor.log2FC": "1.92888644732738", "logfc.logfc_comb": "1.26235795640775", "sca.source": "dccell", "sca.target": "fibroblasts", "sca.ligand.complex": "LGALS9", "sca.ligand": "LGALS9", "sca.receptor.complex": "LRP1", "sca.receptor": "LRP1", "sca.receptor.prop": "0.415898617511521", "sca.ligand.prop": "0.354113110539846", "sca.ligand.expr": "0.413302673490036", "sca.receptor.expr": "1.22975875222815", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.900656995325638", "cellphonedb.source": "dccell", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "LGALS9", "cellphonedb.ligand": "LGALS9", "cellphonedb.receptor.complex": "LRP1", "cellphonedb.receptor": "LRP1", "cellphonedb.receptor.prop": "0.415898617511521", "cellphonedb.ligand.prop": "0.354113110539846", "cellphonedb.ligand.expr": "0.413302673490036", "cellphonedb.receptor.expr": "1.22975875222815", "cellphonedb.lr.mean": "0.821530712859095", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "fibroblasts", "natmi.ligand.complex": "HSPG2", "natmi.ligand": "HSPG2", "natmi.receptor.complex": "LRP1", "natmi.receptor": "LRP1", "natmi.receptor.prop": "0.415898617511521", "natmi.ligand.prop": "0.175835253456221", "natmi.ligand.expr": "0.535045298083166", "natmi.receptor.expr": "1.22975875222815", "natmi.ligand.sum": "0.622284849931848", "natmi.receptor.sum": "1.37310776622898", "natmi.prod_weight": "0.657976638156295", "natmi.edge_specificity": "0.77004591739141", "connectome.source": "fibroblasts", "connectome.target": "fibroblasts", "connectome.ligand.complex": "HSPG2", "connectome.ligand": "HSPG2", "connectome.receptor.complex": "LRP1", "connectome.receptor": "LRP1", "connectome.receptor.prop": "0.415898617511521", "connectome.ligand.prop": "0.175835253456221", "connectome.ligand.scaled": "0.561377000801034", "connectome.receptor.scaled": "1.02737977805504", "connectome.weight_sc": "0.794378389428036", "logfc.source": "fibroblasts", "logfc.target": "fibroblasts", "logfc.ligand.complex": "HSPG2", "logfc.ligand": "HSPG2", "logfc.receptor.complex": "LRP1", "logfc.receptor": "LRP1", "logfc.receptor.prop": "0.415898617511521", "logfc.ligand.prop": "0.175835253456221", "logfc.ligand.log2FC": "1.17858822762246", "logfc.receptor.log2FC": "1.92888644732738", "logfc.logfc_comb": "1.55373733747492", "sca.source": "fibroblasts", "sca.target": "fibroblasts", "sca.ligand.complex": "HSPG2", "sca.ligand": "HSPG2", "sca.receptor.complex": "LRP1", "sca.receptor": "LRP1", "sca.receptor.prop": "0.415898617511521", "sca.ligand.prop": "0.175835253456221", "sca.ligand.expr": "0.535045298083166", "sca.receptor.expr": "1.22975875222815", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.911624351481199", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "HSPG2", "cellphonedb.ligand": "HSPG2", "cellphonedb.receptor.complex": "LRP1", "cellphonedb.receptor": "LRP1", "cellphonedb.receptor.prop": "0.415898617511521", "cellphonedb.ligand.prop": "0.175835253456221", "cellphonedb.ligand.expr": "0.535045298083166", "cellphonedb.receptor.expr": "1.22975875222815", "cellphonedb.lr.mean": "0.88240202515566", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "fibroblasts", "natmi.ligand.complex": "FGF7", "natmi.ligand": "FGF7", "natmi.receptor.complex": "FGFR1", "natmi.receptor": "FGFR1", "natmi.receptor.prop": "0.229694700460829", "natmi.ligand.prop": "0.225662442396313", "natmi.ligand.expr": "0.623262090520833", "natmi.receptor.expr": "0.619217669797864", "natmi.ligand.sum": "0.660457552521704", "natmi.receptor.sum": "0.761269844854825", "natmi.prod_weight": "0.385934899365656", "natmi.edge_specificity": "0.767592132829023", "connectome.source": "fibroblasts", "connectome.target": "fibroblasts", "connectome.ligand.complex": "FGF7", "connectome.ligand": "FGF7", "connectome.receptor.complex": "FGFR1", "connectome.receptor": "FGFR1", "connectome.receptor.prop": "0.229694700460829", "connectome.ligand.prop": "0.225662442396313", "connectome.ligand.scaled": "0.74531306103342", "connectome.receptor.scaled": "0.605473839101091", "connectome.weight_sc": "0.675393450067256", "logfc.source": "fibroblasts", "logfc.target": "fibroblasts", "logfc.ligand.complex": "FGF7", "logfc.ligand": "FGF7", "logfc.receptor.complex": "FGFR1", "logfc.receptor": "FGFR1", "logfc.receptor.prop": "0.229694700460829", "logfc.ligand.prop": "0.225662442396313", "logfc.ligand.log2FC": "1.23296714407964", "logfc.receptor.log2FC": "1.0306591690297", "logfc.logfc_comb": "1.13181315655467", "sca.source": "fibroblasts", "sca.target": "fibroblasts", "sca.ligand.complex": "FGF7", "sca.ligand": "FGF7", "sca.receptor.complex": "FGFR1", "sca.receptor": "FGFR1", "sca.receptor.prop": "0.229694700460829", "sca.ligand.prop": "0.225662442396313", "sca.ligand.expr": "0.623262090520833", "sca.receptor.expr": "0.619217669797864", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.887642287058246", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "fibroblasts", "cellphonedb.ligand.complex": "FGF7", "cellphonedb.ligand": "FGF7", "cellphonedb.receptor.complex": "FGFR1", "cellphonedb.receptor": "FGFR1", "cellphonedb.receptor.prop": "0.229694700460829", "cellphonedb.ligand.prop": "0.225662442396313", "cellphonedb.ligand.expr": "0.623262090520833", "cellphonedb.receptor.expr": "0.619217669797864", "cellphonedb.lr.mean": "0.621239880159349", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "keratinocytes", "natmi.ligand.complex": "COL1A1", "natmi.ligand": "COL1A1", "natmi.receptor.complex": "SDC1", "natmi.receptor": "SDC1", "natmi.receptor.prop": "0.195024433585073", "natmi.ligand.prop": "0.511952764976959", "natmi.ligand.expr": "1.61461476935088", "natmi.receptor.expr": "0.384993244925724", "natmi.ligand.sum": "1.72005123337597", "natmi.receptor.sum": "0.471396345189387", "natmi.prod_weight": "0.621615779357393", "natmi.edge_specificity": "0.766645227078749", "connectome.source": "fibroblasts", "connectome.target": "keratinocytes", "connectome.ligand.complex": "COL1A1", "connectome.ligand": "COL1A1", "connectome.receptor.complex": "SDC1", "connectome.receptor": "SDC1", "connectome.receptor.prop": "0.195024433585073", "connectome.ligand.prop": "0.511952764976959", "connectome.ligand.scaled": "1.17123091425405", "connectome.receptor.scaled": "0.185067277917363", "connectome.weight_sc": "0.678149096085709", "logfc.source": "fibroblasts", "logfc.target": "keratinocytes", "logfc.ligand.complex": "COL1A1", "logfc.ligand": "COL1A1", "logfc.receptor.complex": "SDC1", "logfc.receptor": "SDC1", "logfc.receptor.prop": "0.195024433585073", "logfc.ligand.prop": "0.511952764976959", "logfc.ligand.log2FC": "2.31617716123314", "logfc.receptor.log2FC": "0.603817839414542", "logfc.logfc_comb": "1.45999750032384", "sca.source": "fibroblasts", "sca.target": "keratinocytes", "sca.ligand.complex": "COL1A1", "sca.ligand": "COL1A1", "sca.receptor.complex": "SDC1", "sca.receptor": "SDC1", "sca.receptor.prop": "0.195024433585073", "sca.ligand.prop": "0.511952764976959", "sca.ligand.expr": "1.61461476935088", "sca.receptor.expr": "0.384993244925724", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.909307439707423", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "COL1A1", "cellphonedb.ligand": "COL1A1", "cellphonedb.receptor.complex": "SDC1", "cellphonedb.receptor": "SDC1", "cellphonedb.receptor.prop": "0.195024433585073", "cellphonedb.ligand.prop": "0.511952764976959", "cellphonedb.ligand.expr": "1.61461476935088", "cellphonedb.receptor.expr": "0.384993244925724", "cellphonedb.lr.mean": "0.999804007138301", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "keratinocytes", "natmi.ligand.complex": "COL1A2", "natmi.ligand": "COL1A2", "natmi.receptor.complex": "SDC1", "natmi.receptor": "SDC1", "natmi.receptor.prop": "0.195024433585073", "natmi.ligand.prop": "0.637960829493088", "natmi.ligand.expr": "2.06638786848882", "natmi.receptor.expr": "0.384993244925724", "natmi.ligand.sum": "2.20371050785321", "natmi.receptor.sum": "0.471396345189387", "natmi.prod_weight": "0.79554537076466", "natmi.edge_specificity": "0.765815583308452", "connectome.source": "fibroblasts", "connectome.target": "keratinocytes", "connectome.ligand.complex": "COL1A2", "connectome.ligand": "COL1A2", "connectome.receptor.complex": "SDC1", "connectome.receptor": "SDC1", "connectome.receptor.prop": "0.195024433585073", "connectome.ligand.prop": "0.637960829493088", "connectome.ligand.scaled": "1.33891967617496", "connectome.receptor.scaled": "0.185067277917363", "connectome.weight_sc": "0.761993477046163", "logfc.source": "fibroblasts", "logfc.target": "keratinocytes", "logfc.ligand.complex": "COL1A2", "logfc.ligand": "COL1A2", "logfc.receptor.complex": "SDC1", "logfc.receptor": "SDC1", "logfc.receptor.prop": "0.195024433585073", "logfc.ligand.prop": "0.637960829493088", "logfc.ligand.log2FC": "2.60459363366087", "logfc.receptor.log2FC": "0.603817839414542", "logfc.logfc_comb": "1.6042057365377", "sca.source": "fibroblasts", "sca.target": "keratinocytes", "sca.ligand.complex": "COL1A2", "sca.ligand": "COL1A2", "sca.receptor.complex": "SDC1", "sca.receptor": "SDC1", "sca.receptor.prop": "0.195024433585073", "sca.ligand.prop": "0.637960829493088", "sca.ligand.expr": "2.06638786848882", "sca.receptor.expr": "0.384993244925724", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.918979438075618", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "COL1A2", "cellphonedb.ligand": "COL1A2", "cellphonedb.receptor.complex": "SDC1", "cellphonedb.receptor": "SDC1", "cellphonedb.receptor.prop": "0.195024433585073", "cellphonedb.ligand.prop": "0.637960829493088", "cellphonedb.ligand.expr": "2.06638786848882", "cellphonedb.receptor.expr": "0.384993244925724", "cellphonedb.lr.mean": "1.22569055670727", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "keratinocytes", "natmi.ligand.complex": "FGF7", "natmi.ligand": "FGF7", "natmi.receptor.complex": "FGFR3", "natmi.receptor": "FGFR3", "natmi.receptor.prop": "0.112493212893035", "natmi.ligand.prop": "0.225662442396313", "natmi.ligand.expr": "0.623262090520833", "natmi.receptor.expr": "0.21776696936343", "natmi.ligand.sum": "0.660457552521704", "natmi.receptor.sum": "0.272507554571783", "natmi.prod_weight": "0.135725896571838", "natmi.edge_specificity": "0.754117921536795", "connectome.source": "fibroblasts", "connectome.target": "keratinocytes", "connectome.ligand.complex": "FGF7", "connectome.ligand": "FGF7", "connectome.receptor.complex": "FGFR3", "connectome.receptor": "FGFR3", "connectome.receptor.prop": "0.112493212893035", "connectome.ligand.prop": "0.225662442396313", "connectome.ligand.scaled": "0.74531306103342", "connectome.receptor.scaled": "0.137431522527355", "connectome.weight_sc": "0.441372291780388", "logfc.source": "fibroblasts", "logfc.target": "keratinocytes", "logfc.ligand.complex": "FGF7", "logfc.ligand": "FGF7", "logfc.receptor.complex": "FGFR3", "logfc.receptor": "FGFR3", "logfc.receptor.prop": "0.112493212893035", "logfc.ligand.prop": "0.225662442396313", "logfc.ligand.log2FC": "1.23296714407964", "logfc.receptor.log2FC": "0.38228645128711", "logfc.logfc_comb": "0.807626797683377", "sca.source": "fibroblasts", "sca.target": "keratinocytes", "sca.ligand.complex": "FGF7", "sca.ligand": "FGF7", "sca.receptor.complex": "FGFR3", "sca.receptor": "FGFR3", "sca.receptor.prop": "0.112493212893035", "sca.ligand.prop": "0.225662442396313", "sca.ligand.expr": "0.623262090520833", "sca.receptor.expr": "0.21776696936343", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.824098448501748", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "FGF7", "cellphonedb.ligand": "FGF7", "cellphonedb.receptor.complex": "FGFR3", "cellphonedb.receptor": "FGFR3", "cellphonedb.receptor.prop": "0.112493212893035", "cellphonedb.ligand.prop": "0.225662442396313", "cellphonedb.ligand.expr": "0.623262090520833", "cellphonedb.receptor.expr": "0.21776696936343", "cellphonedb.lr.mean": "0.420514529942132", "cellphonedb.pvalue": "0"}, {"natmi.source": "fibroblasts", "natmi.target": "keratinocytes", "natmi.ligand.complex": "COMP", "natmi.ligand": "COMP", "natmi.receptor.complex": "SDC1", "natmi.receptor": "SDC1", "natmi.receptor.prop": "0.195024433585073", "natmi.ligand.prop": "0.109014976958525", "natmi.ligand.expr": "0.356405466560762", "natmi.receptor.expr": "0.384993244925724", "natmi.ligand.sum": "0.38923024813912", "natmi.receptor.sum": "0.471396345189387", "natmi.prod_weight": "0.137213697080494", "natmi.edge_specificity": "0.747833079858094", "connectome.source": "fibroblasts", "connectome.target": "keratinocytes", "connectome.ligand.complex": "COMP", "connectome.ligand": "COMP", "connectome.receptor.complex": "SDC1", "connectome.receptor": "SDC1", "connectome.receptor.prop": "0.195024433585073", "connectome.ligand.prop": "0.109014976958525", "connectome.ligand.scaled": "0.473070928729767", "connectome.receptor.scaled": "0.185067277917363", "connectome.weight_sc": "0.329069103323565", "logfc.source": "fibroblasts", "logfc.target": "keratinocytes", "logfc.ligand.complex": "COMP", "logfc.ligand": "COMP", "logfc.receptor.complex": "SDC1", "logfc.receptor": "SDC1", "logfc.receptor.prop": "0.195024433585073", "logfc.ligand.prop": "0.109014976958525", "logfc.ligand.log2FC": "0.987004726438509", "logfc.receptor.log2FC": "0.603817839414542", "logfc.logfc_comb": "0.795411282926526", "sca.source": "fibroblasts", "sca.target": "keratinocytes", "sca.ligand.complex": "COMP", "sca.ligand": "COMP", "sca.receptor.complex": "SDC1", "sca.receptor": "SDC1", "sca.receptor.prop": "0.195024433585073", "sca.ligand.prop": "0.109014976958525", "sca.ligand.expr": "0.356405466560762", "sca.receptor.expr": "0.384993244925724", "sca.global_mean": "0.0786360939988993", "sca.LRscore": "0.824887242453194", "cellphonedb.source": "fibroblasts", "cellphonedb.target": "keratinocytes", "cellphonedb.ligand.complex": "COMP", "cellphonedb.ligand": "COMP", "cellphonedb.receptor.complex": "SDC1", "cellphonedb.receptor": "SDC1", "cellphonedb.receptor.prop": "0.195024433585073", "cellphonedb.ligand.prop": "0.109014976958525", "cellphonedb.ligand.expr": "0.356405466560762", "cellphonedb.receptor.expr": "0.384993244925724", "cellphonedb.lr.mean": "0.370699355743243", "cellphonedb.pvalue": "0"}], "aggregate_link": "assets/tables/liana/liana_control_aggregate.tsv", "raw_link": "assets/tables/liana/liana_control_raw.tsv", "heatmap_link": "assets/figures/liana/liana_heatmap_control.png", "circos_link": "assets/figures/liana/liana_circos_control.png", "top_pairs_link": "assets/figures/liana/liana_top_pairs_control.png"}];
+
+      function renderTable(rows, columns) {
+        if (!rows.length) {
+          return '<p class="small">No rows available for this panel.</p>';
+        }
+        const head = '<div class="table-scroll"><table><thead><tr>' + columns.map((col) => `<th>${col.label}</th>`).join('') + '</tr></thead><tbody>';
+        const body = rows.map((row) => '<tr>' + columns.map((col) => `<td>${formatDisplayValue(row[col.key], col.key)}</td>`).join('') + '</tr>').join('');
+        return head + body + '</tbody></table></div>';
+      }
+
+      function renderLianaPanel(group) {
+        const panel = lianaGroups.find((item) => item.group === group) || lianaGroups[0];
+        const hasAnyFigures = Boolean(panel.heatmap_link || panel.circos_link || panel.top_pairs_link);
+        document.getElementById('liana-panel').innerHTML = `
+          <div class="grid cols-3">
+            <article class="card">
+              <span class="metric-label">Aggregate interactions</span>
+              <span class="metric-value">${Number(panel.n_interactions || 0).toLocaleString()}</span>
+              <span class="metric-note">Reported for ${panel.group}</span>
+            </article>
+            <article class="card">
+              <span class="metric-label">Sender cell types</span>
+              <span class="metric-value">${Number(panel.n_source_cells || 0).toLocaleString()}</span>
+              <span class="metric-note">Distinct sender populations</span>
+            </article>
+            <article class="card">
+              <span class="metric-label">Receiver cell types</span>
+              <span class="metric-value">${Number(panel.n_target_cells || 0).toLocaleString()}</span>
+              <span class="metric-note">Distinct receiver populations</span>
+            </article>
+          </div>
+          ${
+            hasAnyFigures ? `
+              <div class="grid cols-2">
+                <article class="card">
+                  <h2>Global heatmap</h2>
+                  <p class="table-caption">Interaction intensity summary for the selected group.</p>
+                  ${panel.heatmap_link ? `<div class="plot-frame"><img src="${panel.heatmap_link}" alt="LIANA heatmap for ${panel.group}" /></div>` : '<p class="small">No LIANA heatmap is available for this group.</p>'}
+                </article>
+                <article class="card">
+                  <h2>Chord diagram</h2>
+                  <p class="table-caption">Sender-receiver overview for the selected group.</p>
+                  ${panel.circos_link ? `<div class="plot-frame"><img src="${panel.circos_link}" alt="LIANA chord diagram for ${panel.group}" /></div>` : '<p class="small">No LIANA chord diagram is available for this group.</p>'}
+                </article>
+              </div>
+              <article class="card" style="margin-top:18px;">
+                <h2>Top sender-receiver pairs</h2>
+                <p class="table-caption">Prioritized interaction pairs for the selected group.</p>
+                ${panel.top_pairs_link ? `<div class="plot-frame"><img src="${panel.top_pairs_link}" alt="Top LIANA sender receiver pairs for ${panel.group}" /></div>` : '<p class="small">No prioritized sender-receiver figure is available for this group.</p>'}
+              </article>
+              <article class="card" style="margin-top:18px;">
+                <h2>Open compare view</h2>
+                <p class="small">Cross-group summaries and comparative follow-up outputs are collected on the dedicated compare page.</p>
+                <p style="margin-top:12px;"><a href="liana_compare.html">Open compare view</a></p>
+              </article>
+            ` : `
+              <article class="card" style="margin-top:18px;">
+                <h2>Open compare view</h2>
+                <p class="small">Cross-group summaries and comparative follow-up outputs are collected on the dedicated compare page.</p>
+                <p style="margin-top:12px;"><a href="liana_compare.html">Open compare view</a></p>
+              </article>
+            `
+          }
+          <div class="stack">
+            <article class="card">
+              <h2>Aggregate ranking table</h2>
+              <p class="table-caption">Showing the top ${panel.aggregate_rows.length} rows ranked by aggregate rank and mean rank. Full table rows for this group: ${Number(panel.aggregate_total_rows || 0).toLocaleString()}.</p>
+              ${renderTable(panel.aggregate_rows, [
+                { key: 'source', label: 'Source' },
+                { key: 'target', label: 'Target' },
+                { key: 'ligand.complex', label: 'Ligand' },
+                { key: 'receptor.complex', label: 'Receptor' },
+                { key: 'aggregate_rank', label: 'Aggregate rank' },
+                { key: 'mean_rank', label: 'Mean rank' },
+              ])}
+            </article>
+            <details class="card disclosure">
+              <summary>
+                <span>Raw interaction preview</span>
+                <span class="summary-note">Collapsed by default</span>
+              </summary>
+              <div class="disclosure-body">
+                <p class="table-caption">Showing the top ${panel.raw_rows.length} rows sorted by NATMI edge specificity, Connectome weight, and CellPhoneDB p-value. Full raw table rows for this group: ${Number(panel.raw_total_rows || 0).toLocaleString()}.</p>
+              ${renderTable(panel.raw_rows, [
+                { key: 'natmi.source', label: 'Source' },
+                { key: 'natmi.target', label: 'Target' },
+                { key: 'natmi.ligand', label: 'Ligand' },
+                { key: 'natmi.receptor', label: 'Receptor' },
+                { key: 'natmi.edge_specificity', label: 'NATMI spec.' },
+                { key: 'connectome.weight_sc', label: 'Connectome' },
+                { key: 'logfc.logfc_comb', label: 'LogFC score' },
+                { key: 'sca.LRscore', label: 'SCA score' },
+              ])}
+                <p class="small" style="margin-top:14px;">Full raw LIANA tables can be heavy to render in-browser for large runs. Use the export below for complete review.</p>
+              </div>
+            </details>
+          </div>
+          <div class="card">
+            <h2>Downloads</h2>
+            <p><a href="${panel.aggregate_link}">Aggregate table</a> · <a href="${panel.raw_link}">Raw table</a></p>
+          </div>
+        `;
+      }
+
+      const lianaSelect = document.getElementById('liana-group');
+      lianaSelect.addEventListener('change', (event) => renderLianaPanel(event.target.value));
+      renderLianaPanel(lianaSelect.value);
+    </script>
+    
+  </div>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skin DEG report</title>
+  <style>
+    :root {
+      --bg: #f5f1eb;
+      --panel: #fffdfa;
+      --panel-2: #f8f3ec;
+      --ink: #1f2937;
+      --muted: #667085;
+      --line: #e6ded1;
+      --accent: #155e75;
+      --accent-soft: #d5edf3;
+      --warm: #9a3412;
+      --ok: #166534;
+      --warn: #92400e;
+      --preview: #7c2d12;
+      --shadow: 0 18px 44px rgba(49, 32, 16, 0.08);
+      --radius: 22px;
+      --radius-sm: 16px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(21, 94, 117, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(154, 52, 18, 0.08), transparent 22%),
+        linear-gradient(180deg, #f7f4ef 0%, #f1ebe3 100%);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .shell {
+      width: min(1240px, calc(100% - 32px));
+      margin: 24px auto 48px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 253, 250, 0.92);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 14px;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #0f766e);
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-link {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+    .nav-link.active {
+      color: var(--panel);
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+      box-shadow: 0 10px 24px rgba(21, 94, 117, 0.18);
+    }
+    .nav-link.disabled {
+      color: #98a2b3;
+      background: rgba(238, 242, 246, 0.82);
+      border-color: #e5e7eb;
+      pointer-events: none;
+      cursor: default;
+      box-shadow: none;
+    }
+    .hero {
+      margin-top: 18px;
+      padding: 36px;
+      border-radius: 32px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(252, 247, 240, 0.96)),
+        repeating-linear-gradient(90deg, rgba(31, 41, 55, 0.02) 0, rgba(31, 41, 55, 0.02) 1px, transparent 1px, transparent 18px);
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h1, h2, h3 {
+      font-family: var(--serif);
+      letter-spacing: -0.02em;
+    }
+    h1 {
+      margin: 16px 0 12px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 0.98;
+      max-width: 900px;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+    .page-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #f0d7cc;
+      background: #fff5ef;
+      color: var(--preview);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 250, 0.88);
+      box-shadow: var(--shadow);
+    }
+    .card-span-2 {
+      grid-column: span 2;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .metric-value {
+      display: block;
+      margin-top: 8px;
+      font-size: 32px;
+      font-family: var(--serif);
+      font-weight: 700;
+    }
+    .metric-note {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 132px;
+      padding: 10px 16px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .status.ready {
+      background: #eaf8ef;
+      color: var(--ok);
+    }
+    .status.preview {
+      background: #fff1e7;
+      color: var(--warn);
+    }
+    .status.unavailable {
+      background: #eef2f6;
+      color: #475467;
+    }
+    .module-item.is-disabled {
+      opacity: 0.82;
+    }
+    .module-item.is-disabled h3 {
+      color: var(--ink);
+    }
+    .module-item-link.is-disabled {
+      pointer-events: none;
+      cursor: default;
+      text-decoration: none;
+      color: inherit;
+    }
+    .module-item-link.is-disabled:hover .module-item {
+      border-color: var(--line);
+      box-shadow: none;
+      transform: none;
+    }
+    .module-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .module-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+    .module-item h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .module-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 520px;
+    }
+    .module-item-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+    .module-item-link:hover {
+      text-decoration: none;
+    }
+    .module-item-link:hover .module-item {
+      border-color: #d5c8b5;
+      box-shadow: 0 14px 28px rgba(49, 32, 16, 0.08);
+      transform: translateY(-1px);
+    }
+    .module-item-link h3 {
+      color: var(--accent);
+    }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .subnav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 250, 0.9);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+    .subnav-link.active {
+      color: var(--panel);
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(21, 94, 117, 0.18);
+    }
+    .figure {
+      overflow: hidden;
+      padding: 0;
+    }
+    .figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+    }
+    .figure-meta {
+      padding: 18px 20px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .section-divider {
+      margin: 26px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .section-divider h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+    .section-divider p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 760px;
+    }
+    .selector-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .stack {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    select {
+      appearance: none;
+      min-width: 220px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--panel);
+    }
+    .table-scroll table {
+      min-width: 100%;
+      margin: 0;
+    }
+    .table-caption {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .plot-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      max-width: 100%;
+      max-height: 460px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .plot-frame img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 430px;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+    .figure-disclosure summary {
+      font-size: 20px;
+    }
+    details.disclosure {
+      padding: 0;
+      overflow: hidden;
+    }
+    details.disclosure[open] {
+      padding-bottom: 22px;
+    }
+    details.disclosure summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px;
+      cursor: pointer;
+      list-style: none;
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    details.disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+    .summary-note {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .disclosure-body {
+      padding: 0 22px;
+    }
+    .mono {
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .download-groups {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .download-subgroup + .download-subgroup {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .download-subgroup h3 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .download-subsections {
+      display: grid;
+      gap: 2px;
+    }
+    .nested-disclosure {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      overflow: visible;
+    }
+    .nested-disclosure summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      cursor: pointer;
+      list-style: none;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .nested-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+    .nested-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nested-label::before {
+      content: "▶";
+      font-size: 9px;
+      color: var(--muted);
+      transform: translateY(-1px);
+    }
+    .nested-disclosure .summary-note {
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+    .nested-disclosure[open] .nested-label::before {
+      content: "▼";
+    }
+    .nested-disclosure-body {
+      padding: 0 0 6px 16px;
+    }
+    .download-groups ul {
+      margin: 14px 0 0;
+      padding-left: 18px;
+    }
+    .download-groups li {
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+    .bars {
+      display: grid;
+      gap: 12px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 54px;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .track {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e8e0d5;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #0f766e);
+    }
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    @media (max-width: 980px) {
+      .grid.cols-4, .grid.cols-3, .grid.cols-2, .split {
+        grid-template-columns: 1fr;
+      }
+      .card-span-2 {
+        grid-column: auto;
+      }
+      .topbar {
+        border-radius: 28px;
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+  </style>
+  <script>
+  function toFiniteNumber(value) {
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : null;
+  }
+
+  function formatDisplayValue(value, key = '') {
+    if (value === null || value === undefined || value === '') {
+      return '';
+    }
+    const keyText = String(key || '').toLowerCase();
+    const numeric = toFiniteNumber(value);
+    if (numeric === null) {
+      return String(value);
+    }
+
+    if (
+      keyText.includes('adjusted_p') ||
+      keyText.includes('p_value') ||
+      keyText === 'pval' ||
+      keyText.includes('qvalue') ||
+      keyText.includes('fdr')
+    ) {
+      if (numeric === 0) {
+        return '0';
+      }
+      if (Math.abs(numeric) < 0.01 || Math.abs(numeric) >= 1000) {
+        return numeric.toExponential(2);
+      }
+      return numeric.toFixed(2);
+    }
+
+    if (
+      keyText.startsWith('n_') ||
+      keyText.endsWith('_count') ||
+      keyText.includes('cells') ||
+      keyText.includes('count') ||
+      keyText.includes('size') ||
+      keyText.includes('rank')
+    ) {
+      if (Number.isInteger(numeric)) {
+        return numeric.toLocaleString();
+      }
+      return numeric.toFixed(2);
+    }
+
+    if (Number.isInteger(numeric)) {
+      return numeric.toLocaleString();
+    }
+
+    if (Math.abs(numeric) >= 1000 || Math.abs(numeric) < 0.01) {
+      return numeric.toExponential(2);
+    }
+
+    return numeric.toFixed(2);
+  }
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+      <span>scFlowReport static report</span>
+      </div>
+      <nav class="nav"><a class="nav-link" href="index.html">Overview</a><a class="nav-link active" href="deg.html">DEG</a><a class="nav-link" href="pseudobulk.html">Pseudobulk</a><a class="nav-link" href="scenic.html">SCENIC</a><a class="nav-link" href="liana.html">LIANA</a><a class="nav-link" href="downloads.html">Downloads</a></nav>
+    </div>
+    
+    <section class="hero">
+      <span class="eyebrow">Static analysis report</span>
+      <h1>Differential expression results.</h1>
+      <p class="subtitle">This page shows cell-type-specific differential expression outputs for the current run.</p>
+      
+    </section>
+    
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>Cell-type view</h2>
+          <p>The selector remains visible even for single-cell-type runs so the review flow stays consistent across projects.</p>
+        </div>
+      </div>
+      <div class="selector-row">
+        <label for="deg-celltype" class="metric-label">Cell type</label>
+        <select id="deg-celltype">
+    <option value="dccell">dccell</option><option value="fibroblasts">fibroblasts</option><option value="keratinocytes">keratinocytes</option><option value="tcell">tcell</option>
+        </select>
+      </div>
+      <div id="deg-panel"></div>
+    </section>
+    
+    <script>
+      const degPanels = [{"cell_type": "dccell", "marker_count": "6105", "group1_cells": "1228", "group2_cells": "1556", "volcano": "assets/figures/deg_findMarkers/findmarkers_volcano_dccell.png", "heatmap": "assets/figures/deg_findMarkers/findmarkers_heatmap_dccell.png", "has_volcano": true, "has_heatmap": true, "gprof_up": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_gprofiler_dccell_up_in_group1_dotplot.png", "gprof_down": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_gprofiler_dccell_up_in_group2_dotplot.png", "fgsea": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_fgsea_dccell_nes_barplot.png", "has_gprof_up": true, "has_gprof_down": true, "has_fgsea": true, "up_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "CCL13", "log2FC": "3.1014328368797", "p_value": "3.00115516577393e-121", "adjusted_p_value": "8.06410393043454e-117", "pct_group1": "0.323", "pct_group2": "0.006", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "CCL18", "log2FC": "2.83549821048161", "p_value": "7.68308494376735e-72", "adjusted_p_value": "2.06444492439029e-67", "pct_group1": "0.19", "pct_group2": "0", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "MMP12", "log2FC": "2.80251985149798", "p_value": "1.23495482562443e-111", "adjusted_p_value": "3.31832361645285e-107", "pct_group1": "0.346", "pct_group2": "0.028", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "ATP5E", "log2FC": "2.4173735904019", "p_value": "5.35691346261685e-305", "adjusted_p_value": "1.43940264740515e-300", "pct_group1": "0.864", "pct_group2": "0.159", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "HLA-DRB6", "log2FC": "2.35034508461491", "p_value": "4.81827859906022e-194", "adjusted_p_value": "1.29467145956748e-189", "pct_group1": "0.577", "pct_group2": "0.066", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "RNASE1", "log2FC": "2.34163100452283", "p_value": "2.1518265792058e-117", "adjusted_p_value": "5.78195801832599e-113", "pct_group1": "0.485", "pct_group2": "0.107", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "C1QB", "log2FC": "2.28704748724953", "p_value": "2.71593943166468e-151", "adjusted_p_value": "7.297729252883e-147", "pct_group1": "0.557", "pct_group2": "0.105", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "FOLR2", "log2FC": "2.28022627877903", "p_value": "2.84855177844304e-89", "adjusted_p_value": "7.65405862867644e-85", "pct_group1": "0.292", "pct_group2": "0.025", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}], "down_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "MALAT1", "log2FC": "-8.3181125367759", "p_value": "1.54998414062947e-311", "adjusted_p_value": "4.16480738587138e-307", "pct_group1": "0", "pct_group2": "0.744", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "MT-CO2", "log2FC": "-6.02123995609326", "p_value": "5.71813438472494e-310", "adjusted_p_value": "1.53646270917559e-305", "pct_group1": "0", "pct_group2": "0.742", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "RPL41", "log2FC": "-5.91459467994295", "p_value": "2.90429335837225e-316", "adjusted_p_value": "7.80383625394624e-312", "pct_group1": "0", "pct_group2": "0.752", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "MT-CO1", "log2FC": "-5.82877489347259", "p_value": "8.50284604421029e-309", "adjusted_p_value": "2.28471473207931e-304", "pct_group1": "0", "pct_group2": "0.74", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "RPLP1", "log2FC": "-5.72304666120184", "p_value": "1.10466461685347e-314", "adjusted_p_value": "2.96823382548528e-310", "pct_group1": "0", "pct_group2": "0.749", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "MT-ATP6", "log2FC": "-5.70767088599935", "p_value": "2.08826101343328e-308", "adjusted_p_value": "5.61115734309522e-304", "pct_group1": "0", "pct_group2": "0.739", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "MT-ND3", "log2FC": "-5.50997870005123", "p_value": "4.80947472374536e-301", "adjusted_p_value": "1.29230585827038e-296", "pct_group1": "0", "pct_group2": "0.727", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "group1": "ad", "group2": "control", "gene": "RPL10", "log2FC": "-5.50206439833737", "p_value": "1.54997762316448e-311", "adjusted_p_value": "4.16478987344295e-307", "pct_group1": "0", "pct_group2": "0.744", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}], "gprof_up_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0005737", "term_name": "cytoplasm", "p_value": "5.57067098126183e-70", "adjusted_p_value": "5.57067098126183e-70", "intersection_size": "936", "query_size": "1150", "term_size": "12601", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0310441", "term_name": "Lymph node; non-germinal center cells[\u2265Low]", "p_value": "1.72045731478013e-66", "adjusted_p_value": "1.72045731478013e-66", "intersection_size": "741", "query_size": "907", "term_size": "6060", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0310000", "term_name": "Lymph node", "p_value": "5.1974943697396e-66", "adjusted_p_value": "5.1974943697396e-66", "intersection_size": "771", "query_size": "907", "term_size": "6524", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0600000", "term_name": "Tonsil", "p_value": "3.76988224030309e-62", "adjusted_p_value": "3.76988224030309e-62", "intersection_size": "840", "query_size": "907", "term_size": "7778", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0300000", "term_name": "Lung", "p_value": "1.66115344788346e-58", "adjusted_p_value": "1.66115344788346e-58", "intersection_size": "811", "query_size": "907", "term_size": "7360", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0300411", "term_name": "Lung; macrophages[\u2265Low]", "p_value": "7.84871506210146e-58", "adjusted_p_value": "7.84871506210146e-58", "intersection_size": "773", "query_size": "907", "term_size": "6769", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0600441", "term_name": "Tonsil; non-germinal center cells[\u2265Low]", "p_value": "2.39465084408206e-57", "adjusted_p_value": "2.39465084408206e-57", "intersection_size": "728", "query_size": "907", "term_size": "6120", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0530000", "term_name": "Spleen", "p_value": "2.40470488275477e-56", "adjusted_p_value": "2.40470488275477e-56", "intersection_size": "710", "query_size": "907", "term_size": "5896", "effect_direction": "up_in_group1", "genes": "query_1"}], "gprof_down_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-156902", "term_name": "Peptide chain elongation", "p_value": "4.69163935243604e-111", "adjusted_p_value": "4.69163935243604e-111", "intersection_size": "83", "query_size": "406", "term_size": "90", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-192823", "term_name": "Viral mRNA Translation", "p_value": "4.69163935243604e-111", "adjusted_p_value": "4.69163935243604e-111", "intersection_size": "83", "query_size": "406", "term_size": "90", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0022626", "term_name": "cytosolic ribosome", "p_value": "2.31750821283392e-107", "adjusted_p_value": "2.31750821283392e-107", "intersection_size": "84", "query_size": "565", "term_size": "114", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-156842", "term_name": "Eukaryotic Translation Elongation", "p_value": "2.5682319959271e-107", "adjusted_p_value": "2.5682319959271e-107", "intersection_size": "83", "query_size": "406", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-975956", "term_name": "Nonsense Mediated Decay (NMD) independent of the Exon Junction Complex (EJC)", "p_value": "1.06145619485126e-105", "adjusted_p_value": "1.06145619485126e-105", "intersection_size": "83", "query_size": "406", "term_size": "96", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-72764", "term_name": "Eukaryotic Translation Termination", "p_value": "2.9177179369382e-105", "adjusted_p_value": "2.9177179369382e-105", "intersection_size": "82", "query_size": "406", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-2408557", "term_name": "Selenocysteine synthesis", "p_value": "2.9177179369382e-105", "adjusted_p_value": "2.9177179369382e-105", "intersection_size": "82", "query_size": "406", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "WP", "term_id": "WP:WP477", "term_name": "Cytoplasmic ribosomal proteins", "p_value": "7.70577550401522e-102", "adjusted_p_value": "7.70577550401522e-102", "intersection_size": "81", "query_size": "392", "term_size": "88", "effect_direction": "up_in_group2", "genes": "query_1"}], "fgsea_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_COMPLEMENT", "term_name": "HALLMARK_COMPLEMENT", "p_value": "1.67736431113316e-06", "adjusted_p_value": "7.54813940009924e-05", "enrichment_score": "0.516830043048119", "normalized_enrichment_score": "1.96327561022243", "pathway_size": "111", "effect_direction": "up_in_group1", "leading_edge": "MMP12,LGMN,C1QC,C1QA,CD36,FCER1G,CTSC,LIPA,TIMP1,ITGAM,CTSB,CTSS,PLEK,GNG2,GCA,HSPA5,CTSL,GNB2,LRP1,DUSP6,JAK2,PLAUR,PLSCR1,USP15,CTSD,CD59,LGALS3,HSPA1A,TIMP2,CPM,PRCP,LCP2,LAP3,SH2B3,LAMP2,CTSH,GNB4,CPQ,GNAI3,STX4,GRB2,RHOG,PPP4C,ANXA5,SERPINA1,ADAM9,WAS,GNAI2,MMP14,FYN,DGKH,USP16"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_COAGULATION", "term_name": "HALLMARK_COAGULATION", "p_value": "0.000888502360114", "adjusted_p_value": "0.0133732838398096", "enrichment_score": "0.537060695111859", "normalized_enrichment_score": "1.73354391747659", "pathway_size": "47", "effect_direction": "up_in_group1", "leading_edge": "LGMN,CFD,C1QA,CAPN2,TIMP1,CTSB,PLEK,GNB2,LRP1,CRIP2,DUSP6,PLAU,ANXA1,LAMP2,CTSH,CPQ,PECAM1,A2M,SERPINA1,ADAM9,FURIN,MMP14,FYN"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION", "term_name": "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION", "p_value": "0.00118873634131641", "adjusted_p_value": "0.0133732838398096", "enrichment_score": "0.514485612734158", "normalized_enrichment_score": "1.70091485259112", "pathway_size": "52", "effect_direction": "up_in_group1", "leading_edge": "DAB2,PMP22,EMP3,TGFBI,CD44,TIMP1,TPM1,VCAN,TGFB1,ANPEP,LRP1,PPIB,PLAUR,GLIPR1,CD59,JUN,QSOX1,PLOD3,CALU,COLGALT1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_IL2_STAT5_SIGNALING", "term_name": "HALLMARK_IL2_STAT5_SIGNALING", "p_value": "0.00113019820229732", "adjusted_p_value": "0.0133732838398096", "enrichment_score": "0.446854861712742", "normalized_enrichment_score": "1.67832036964681", "pathway_size": "102", "effect_direction": "up_in_group1", "leading_edge": "IFITM3,EMP1,SCN9A,FGL2,CD44,NRP1,IL1R2,AHNAK,BATF3,PLEC,SLC2A3,GLIPR2,XBP1,GSTO1,PLSCR1,ANXA4,LTB,MYO1E,GALM,PHTF2,P4HA1,CTSZ,CCND2,RNH1,TNFSF10,ADAM19,CCND3,PRNP,AHR,MAP3K8,LRRC8C,IRF8"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_MYC_TARGETS_V1", "term_name": "HALLMARK_MYC_TARGETS_V1", "p_value": "0.00307110347195281", "adjusted_p_value": "0.0276399312475753", "enrichment_score": "-0.399145929328147", "normalized_enrichment_score": "-1.58608881742681", "pathway_size": "173", "effect_direction": "up_in_group2", "leading_edge": "RPL34,RPS6,RPS2,RPS3,RPL14,RPL18,RPL6,RPS5,RACK1,RPL22,RPLP0,RPS10"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_INTERFERON_GAMMA_RESPONSE", "term_name": "HALLMARK_INTERFERON_GAMMA_RESPONSE", "p_value": "0.00584261053034434", "adjusted_p_value": "0.0438195789775825", "enrichment_score": "0.391545797920351", "normalized_enrichment_score": "1.50900013592048", "pathway_size": "121", "effect_direction": "up_in_group1", "leading_edge": "IFITM3,IFI30,IFITM2,P2RY14,FGL2,TXNIP,CCL2,CD40,BST2,PSMB10,PFKP,PARP14,VAMP5,RNF213,JAK2,SOCS3,IFI27,PTPN2,PLSCR1,PTPN6,VAMP8,CSF2RB,IRF9,TAPBP,SAMHD1,APOL6,LCP2,LAP3,TNFSF10,ICAM1,MVP,LY6E,ISG15,HLA-DMA,PSMB8,CD274,HIF1A,IRF8,PSME2,IFI35,SP110,STAT2,PSMA2,IRF5,UPP1,STAT1,CD69,PSME1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_IL6_JAK_STAT3_SIGNALING", "term_name": "HALLMARK_IL6_JAK_STAT3_SIGNALING", "p_value": "0.00838986023682998", "adjusted_p_value": "0.0539348158081927", "enrichment_score": "0.471685945134674", "normalized_enrichment_score": "1.55941703709528", "pathway_size": "52", "effect_direction": "up_in_group1", "leading_edge": "CD36,CD14,CD44,IL1R2,CCR1,TGFB1,SOCS3,PTPN2,JUN,LTB,TNFRSF1A,CSF2RB,IRF9,CBL,ITGA4,GRB2,MAP3K8,A2M,LTBR,STAT2,IFNAR1,STAT1,PTPN11,PDGFC"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "dccell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_REACTIVE_OXYGEN_SPECIES_PATHWAY", "term_name": "HALLMARK_REACTIVE_OXYGEN_SPECIES_PATHWAY", "p_value": "0.0106980035201239", "adjusted_p_value": "0.060176269800697", "enrichment_score": "-0.555836628908379", "normalized_enrichment_score": "-1.69926326809075", "pathway_size": "39", "effect_direction": "up_in_group2", "leading_edge": "TXN,FTL,SELENOS,NQO1,GPX4,TXNRD1,ATOX1,LSP1,PRDX1,GCLM,G6PD"}]}, {"cell_type": "fibroblasts", "marker_count": "1980", "group1_cells": "5446", "group2_cells": "6944", "volcano": "assets/figures/deg_findMarkers/findmarkers_volcano_fibroblasts.png", "heatmap": "assets/figures/deg_findMarkers/findmarkers_heatmap_fibroblasts.png", "has_volcano": true, "has_heatmap": true, "gprof_up": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_gprofiler_fibroblasts_up_in_group1_dotplot.png", "gprof_down": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_gprofiler_fibroblasts_up_in_group2_dotplot.png", "fgsea": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_fgsea_fibroblasts_nes_barplot.png", "has_gprof_up": true, "has_gprof_down": true, "has_fgsea": true, "up_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "POSTN", "log2FC": "1.3631384736406", "p_value": "2.5739197114511e-225", "adjusted_p_value": "6.91612226466909e-221", "pct_group1": "0.304", "pct_group2": "0.078", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "PCOLCE2", "log2FC": "1.11793566003106", "p_value": "8.55991735273229e-157", "adjusted_p_value": "2.30004979267917e-152", "pct_group1": "0.153", "pct_group2": "0.022", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "TNFAIP6", "log2FC": "0.900290095110905", "p_value": "8.75950079058256e-122", "adjusted_p_value": "2.35367786242953e-117", "pct_group1": "0.142", "pct_group2": "0.028", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "HTRA3", "log2FC": "0.869189483169625", "p_value": "7.87292862239694e-107", "adjusted_p_value": "2.11545592083806e-102", "pct_group1": "0.172", "pct_group2": "0.05", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "FILIP1L", "log2FC": "0.817008022389991", "p_value": "1.62977189306909e-120", "adjusted_p_value": "4.37919707667663e-116", "pct_group1": "0.268", "pct_group2": "0.103", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "EIF5A", "log2FC": "0.78670414729138", "p_value": "5.52999764087856e-128", "adjusted_p_value": "1.48591036610407e-123", "pct_group1": "0.274", "pct_group2": "0.101", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "UAP1", "log2FC": "0.784090362273554", "p_value": "2.13981390706191e-92", "adjusted_p_value": "5.74967996827536e-88", "pct_group1": "0.188", "pct_group2": "0.067", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "PROCR", "log2FC": "0.771868292542798", "p_value": "4.6216118581424e-91", "adjusted_p_value": "1.24182710628286e-86", "pct_group1": "0.13", "pct_group2": "0.033", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}], "down_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "PTGDS", "log2FC": "-1.98615953962062", "p_value": "1.81308368195007e-257", "adjusted_p_value": "4.87175585339983e-253", "pct_group1": "0.072", "pct_group2": "0.321", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "STMN2", "log2FC": "-1.27682047806057", "p_value": "3.43389850925829e-119", "adjusted_p_value": "9.22688529437704e-115", "pct_group1": "0.016", "pct_group2": "0.129", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "COMP", "log2FC": "-1.2295672949462", "p_value": "1.728851102253e-35", "adjusted_p_value": "4.64542291175382e-31", "pct_group1": "0.049", "pct_group2": "0.109", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "SMOC2", "log2FC": "-1.13817625318234", "p_value": "1.03521404398148e-86", "adjusted_p_value": "2.78162013617824e-82", "pct_group1": "0.037", "pct_group2": "0.141", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "ADM", "log2FC": "-1.04774917056926", "p_value": "4.60076888255367e-56", "adjusted_p_value": "1.23622659874217e-51", "pct_group1": "0.07", "pct_group2": "0.159", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "SLC5A3", "log2FC": "-0.933238294453292", "p_value": "2.10264627714886e-37", "adjusted_p_value": "5.64981054669899e-33", "pct_group1": "0.074", "pct_group2": "0.146", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "VGLL3", "log2FC": "-0.921125813792265", "p_value": "2.82458401822148e-54", "adjusted_p_value": "7.58965725696113e-50", "pct_group1": "0.069", "pct_group2": "0.157", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "group1": "ad", "group2": "control", "gene": "PTN", "log2FC": "-0.912035808400884", "p_value": "2.61454027051098e-53", "adjusted_p_value": "7.02526970686301e-49", "pct_group1": "0.064", "pct_group2": "0.151", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}], "gprof_up_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0005615", "term_name": "extracellular space", "p_value": "3.11817054219935e-29", "adjusted_p_value": "3.11817054219935e-29", "intersection_size": "109", "query_size": "232", "term_size": "3252", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:1903561", "term_name": "extracellular vesicle", "p_value": "1.84105190343109e-27", "adjusted_p_value": "1.84105190343109e-27", "intersection_size": "86", "query_size": "232", "term_size": "2141", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0043230", "term_name": "extracellular organelle", "p_value": "1.84105190343109e-27", "adjusted_p_value": "1.84105190343109e-27", "intersection_size": "86", "query_size": "232", "term_size": "2142", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0065010", "term_name": "extracellular membrane-bounded organelle", "p_value": "1.84105190343109e-27", "adjusted_p_value": "1.84105190343109e-27", "intersection_size": "86", "query_size": "232", "term_size": "2142", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0070062", "term_name": "extracellular exosome", "p_value": "2.95482275899623e-27", "adjusted_p_value": "2.95482275899623e-27", "intersection_size": "85", "query_size": "232", "term_size": "2111", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0005576", "term_name": "extracellular region", "p_value": "6.70181011485356e-27", "adjusted_p_value": "6.70181011485356e-27", "intersection_size": "120", "query_size": "232", "term_size": "4249", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0471441", "term_name": "Skin 2; fibrohistiocytic cells[\u2265Low]", "p_value": "1.157957948668e-22", "adjusted_p_value": "1.157957948668e-22", "intersection_size": "66", "query_size": "173", "term_size": "1020", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0461441", "term_name": "Skin 1; fibrohistiocytic cells[\u2265Low]", "p_value": "1.157957948668e-22", "adjusted_p_value": "1.157957948668e-22", "intersection_size": "62", "query_size": "173", "term_size": "884", "effect_direction": "up_in_group1", "genes": "query_1"}], "gprof_down_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:BP", "term_id": "GO:0042127", "term_name": "regulation of cell population proliferation", "p_value": "1.98041249312227e-08", "adjusted_p_value": "1.98041249312227e-08", "intersection_size": "24", "query_size": "61", "term_size": "1639", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:BP", "term_id": "GO:0008283", "term_name": "cell population proliferation", "p_value": "6.23741951622826e-08", "adjusted_p_value": "6.23741951622826e-08", "intersection_size": "25", "query_size": "61", "term_size": "1961", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:BP", "term_id": "GO:0051239", "term_name": "regulation of multicellular organismal process", "p_value": "2.49199055482959e-07", "adjusted_p_value": "2.49199055482959e-07", "intersection_size": "29", "query_size": "61", "term_size": "2923", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:BP", "term_id": "GO:0048519", "term_name": "negative regulation of biological process", "p_value": "2.55593218309677e-07", "adjusted_p_value": "2.55593218309677e-07", "intersection_size": "40", "query_size": "61", "term_size": "5753", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:BP", "term_id": "GO:0048523", "term_name": "negative regulation of cellular process", "p_value": "2.55593218309677e-07", "adjusted_p_value": "2.55593218309677e-07", "intersection_size": "39", "query_size": "61", "term_size": "5510", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:BP", "term_id": "GO:0048513", "term_name": "animal organ development", "p_value": "2.55593218309677e-07", "adjusted_p_value": "2.55593218309677e-07", "intersection_size": "29", "query_size": "61", "term_size": "3018", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:BP", "term_id": "GO:0008284", "term_name": "positive regulation of cell population proliferation", "p_value": "2.55593218309677e-07", "adjusted_p_value": "2.55593218309677e-07", "intersection_size": "17", "query_size": "61", "term_size": "923", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0005615", "term_name": "extracellular space", "p_value": "9.74983299420026e-07", "adjusted_p_value": "9.74983299420026e-07", "intersection_size": "28", "query_size": "60", "term_size": "3252", "effect_direction": "up_in_group2", "genes": "query_1"}], "fgsea_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_GLYCOLYSIS", "term_name": "HALLMARK_GLYCOLYSIS", "p_value": "0.000121883612861016", "adjusted_p_value": "0.00450969367585759", "enrichment_score": "0.602922272638382", "normalized_enrichment_score": "1.92660551011293", "pathway_size": "42", "effect_direction": "up_in_group1", "leading_edge": "VCAN,TGFBI,UGP2,SDC2,KDELR3,TXN,LDHA,IGFBP3,ANGPTL4,ARPP19,ENO1,PKM,CD44,IL13RA1,PPIA,PAM,NT5E,HDLBP,TPST1,HSPA5,COL5A1,PSMC4"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_MTORC1_SIGNALING", "term_name": "HALLMARK_MTORC1_SIGNALING", "p_value": "0.000579583705616231", "adjusted_p_value": "0.0107222985539003", "enrichment_score": "0.543190579492191", "normalized_enrichment_score": "1.79866458737359", "pathway_size": "52", "effect_direction": "up_in_group1", "leading_edge": "FGL2,NAMPT,RPN1,EIF2S2,PPA1,CALR,SERPINH1,LDHA,PITPNB,TCEA1,CCT6A,CD9,ENO1,PDAP1,PPIA,SDF2L1,HSPA5,PSMC4,UFM1,HSP90B1,XBP1,PRDX1,PSMC6"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION", "term_name": "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION", "p_value": "0.00457018918998418", "adjusted_p_value": "0.0563656666764715", "enrichment_score": "0.428176613973599", "normalized_enrichment_score": "1.55265686558225", "pathway_size": "96", "effect_direction": "up_in_group1", "leading_edge": "POSTN,PCOLCE2,IL32,ABI3BP,MFAP5,VCAN,BASP1,ECM1,TGFBI,FBN1,EMP3,COL6A3,COL4A1,ANPEP,CAPG,COL4A2,FN1,COL3A1,DAB2,NNMT,SERPINH1,COL5A2,IGFBP3,RHOB,ITGB1,FSTL1,PMP22,TPM1,CALU,DPYSL3,CD44,PPIB,CD59,FBLN2,NT5E,MXRA5,TPM4,COL5A1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_IL2_STAT5_SIGNALING", "term_name": "HALLMARK_IL2_STAT5_SIGNALING", "p_value": "0.0183480682719313", "adjusted_p_value": "0.136037647652404", "enrichment_score": "0.512018906995822", "normalized_enrichment_score": "1.5643349865985", "pathway_size": "34", "effect_direction": "up_in_group1", "leading_edge": "FGL2,ECM1,CAPG,GLIPR2,CTSZ,RHOB,ANXA4,RNH1,KLF6,EMP1,NRP1,CD44,NT5E,GSTO1,SNX9,PLIN2,SERPINB6,XBP1,PLSCR1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_MYOGENESIS", "term_name": "HALLMARK_MYOGENESIS", "p_value": "0.0220601590787682", "adjusted_p_value": "0.136037647652404", "enrichment_score": "-0.419064388098571", "normalized_enrichment_score": "-1.54252870795715", "pathway_size": "50", "effect_direction": "up_in_group2", "leading_edge": "TAGLN,TPM2,IGF1,PRNP,CRYAB,AEBP1,SVIL,WWTR1,GPX3,GADD45B,SSPN,SOD3,SORBS3,IGFBP7,HSPB2,MYH9,FXYD1,MEF2C"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_TNFA_SIGNALING_VIA_NFKB", "term_name": "HALLMARK_TNFA_SIGNALING_VIA_NFKB", "p_value": "0.0211121760680312", "adjusted_p_value": "0.136037647652404", "enrichment_score": "0.486290661296017", "normalized_enrichment_score": "1.50686447122851", "pathway_size": "37", "effect_direction": "up_in_group1", "leading_edge": "TNFAIP6,TUBB2A,ACKR3,NAMPT,CEBPD,FOS,HES1,RHOB,KLF6,KLF4,CD44,JUNB,CCL2,CFLAR,NFE2L2"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_KRAS_SIGNALING_UP", "term_name": "HALLMARK_KRAS_SIGNALING_UP", "p_value": "0.0417910447761194", "adjusted_p_value": "0.193283582089552", "enrichment_score": "0.528687429596903", "normalized_enrichment_score": "1.48151657883957", "pathway_size": "24", "effect_direction": "up_in_group1", "leading_edge": "SLPI,CFH,IGFBP3,CAB39L,ANGPTL4,GNG11,EMP1,KLF4,NRP1,AKAP12,GYPC"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "fibroblasts", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_COMPLEMENT", "term_name": "HALLMARK_COMPLEMENT", "p_value": "0.0394922425952045", "adjusted_p_value": "0.193283582089552", "enrichment_score": "0.449677858389769", "normalized_enrichment_score": "1.4447902200027", "pathway_size": "45", "effect_direction": "up_in_group1", "leading_edge": "CD55,F10,CFH,COL4A2,FN1,CLU,CPQ,CTSL,ATOX1,LGALS3,PFN1,CD59,HSPA5,ANXA5,APOC1,PLSCR1"}]}, {"cell_type": "keratinocytes", "marker_count": "4389", "group1_cells": "1980", "group2_cells": "20259", "volcano": "assets/figures/deg_findMarkers/findmarkers_volcano_keratinocytes.png", "heatmap": "assets/figures/deg_findMarkers/findmarkers_heatmap_keratinocytes.png", "has_volcano": true, "has_heatmap": true, "gprof_up": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_gprofiler_keratinocytes_up_in_group1_dotplot.png", "gprof_down": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_gprofiler_keratinocytes_up_in_group2_dotplot.png", "fgsea": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_fgsea_keratinocytes_nes_barplot.png", "has_gprof_up": true, "has_gprof_down": true, "has_fgsea": true, "up_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "IFITM1", "log2FC": "2.06822529658981", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0.381", "pct_group2": "0.049", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "CCL2", "log2FC": "1.89972935474559", "p_value": "5.7853213522639e-303", "adjusted_p_value": "1.55451584735331e-298", "pct_group1": "0.242", "pct_group2": "0.04", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "CCL27", "log2FC": "1.84616666750924", "p_value": "4.91241068009926e-233", "adjusted_p_value": "1.31996474974267e-228", "pct_group1": "0.493", "pct_group2": "0.225", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "ATP5I", "log2FC": "1.84263176591278", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0.714", "pct_group2": "0.257", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "IFITM3", "log2FC": "1.80801783421476", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0.552", "pct_group2": "0.188", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "ATP5E", "log2FC": "1.77798948884262", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0.573", "pct_group2": "0.195", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "LTF", "log2FC": "1.7741998802445", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0.162", "pct_group2": "0.012", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "CRIP1", "log2FC": "1.70508121349731", "p_value": "9.80700845019142e-306", "adjusted_p_value": "2.63514317056644e-301", "pct_group1": "0.569", "pct_group2": "0.232", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}], "down_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "MALAT1", "log2FC": "-7.50321016231827", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0", "pct_group2": "0.498", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "CRCT1", "log2FC": "-6.80836303161356", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0.003", "pct_group2": "0.476", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "LCE3D", "log2FC": "-6.18735763293662", "p_value": "2.50659275170879e-291", "adjusted_p_value": "6.73521472384152e-287", "pct_group1": "0.012", "pct_group2": "0.451", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "CNFN", "log2FC": "-6.16767606605964", "p_value": "6.90054446015541e-305", "adjusted_p_value": "1.85417629644376e-300", "pct_group1": "0.059", "pct_group2": "0.501", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "MTRNR2L12", "log2FC": "-5.57233765886058", "p_value": "5.43522341372283e-290", "adjusted_p_value": "1.46044453126732e-285", "pct_group1": "0", "pct_group2": "0.438", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "SPRR2E", "log2FC": "-5.52551754967413", "p_value": "1.44647101255856e-289", "adjusted_p_value": "3.88666761074486e-285", "pct_group1": "0.009", "pct_group2": "0.447", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "MT-CO1", "log2FC": "-5.11575886382403", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0", "pct_group2": "0.477", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "group1": "ad", "group2": "control", "gene": "MT-ND2", "log2FC": "-5.11507052265948", "p_value": "0", "adjusted_p_value": "0", "pct_group1": "0", "pct_group2": "0.477", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}], "gprof_up_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0471391", "term_name": "Skin 2; cells in basal layer[\u2265Low]", "p_value": "1.32209018356552e-78", "adjusted_p_value": "1.32209018356552e-78", "intersection_size": "216", "query_size": "611", "term_size": "961", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0461391", "term_name": "Skin 1; cells in basal layer[\u2265Low]", "p_value": "8.82960029591077e-74", "adjusted_p_value": "8.82960029591077e-74", "intersection_size": "201", "query_size": "611", "term_size": "880", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0471411", "term_name": "Skin 2; cells in spinous layer[\u2265Low]", "p_value": "7.37864784689522e-70", "adjusted_p_value": "7.37864784689522e-70", "intersection_size": "195", "query_size": "611", "term_size": "870", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0461411", "term_name": "Skin 1; cells in spinous layer[\u2265Low]", "p_value": "4.09039984790879e-67", "adjusted_p_value": "4.09039984790879e-67", "intersection_size": "179", "query_size": "611", "term_size": "759", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0471392", "term_name": "Skin 2; cells in basal layer[\u2265Medium]", "p_value": "2.463979610077e-64", "adjusted_p_value": "2.463979610077e-64", "intersection_size": "175", "query_size": "611", "term_size": "754", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0460201", "term_name": "Skin 1; endothelial cells[\u2265Low]", "p_value": "4.6290944949589e-63", "adjusted_p_value": "4.6290944949589e-63", "intersection_size": "183", "query_size": "611", "term_size": "840", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0005737", "term_name": "cytoplasm", "p_value": "2.05739404303784e-62", "adjusted_p_value": "2.05739404303784e-62", "intersection_size": "667", "query_size": "787", "term_size": "12601", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0471441", "term_name": "Skin 2; fibrohistiocytic cells[\u2265Low]", "p_value": "7.54724015166945e-61", "adjusted_p_value": "7.54724015166945e-61", "intersection_size": "199", "query_size": "611", "term_size": "1020", "effect_direction": "up_in_group1", "genes": "query_1"}], "gprof_down_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0022626", "term_name": "cytosolic ribosome", "p_value": "1.40465820435395e-96", "adjusted_p_value": "1.40465820435395e-96", "intersection_size": "86", "query_size": "824", "term_size": "114", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-156902", "term_name": "Peptide chain elongation", "p_value": "6.22549153413309e-96", "adjusted_p_value": "6.22549153413309e-96", "intersection_size": "83", "query_size": "591", "term_size": "90", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-192823", "term_name": "Viral mRNA Translation", "p_value": "6.63961877569573e-94", "adjusted_p_value": "6.63961877569573e-94", "intersection_size": "82", "query_size": "591", "term_size": "90", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-975956", "term_name": "Nonsense Mediated Decay (NMD) independent of the Exon Junction Complex (EJC)", "p_value": "6.36091073220926e-93", "adjusted_p_value": "6.36091073220926e-93", "intersection_size": "84", "query_size": "591", "term_size": "96", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-72764", "term_name": "Eukaryotic Translation Termination", "p_value": "9.5393455797773e-93", "adjusted_p_value": "9.5393455797773e-93", "intersection_size": "83", "query_size": "591", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-156842", "term_name": "Eukaryotic Translation Elongation", "p_value": "9.5393455797773e-93", "adjusted_p_value": "9.5393455797773e-93", "intersection_size": "83", "query_size": "591", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-2408557", "term_name": "Selenocysteine synthesis", "p_value": "1.1300416642964e-90", "adjusted_p_value": "1.1300416642964e-90", "intersection_size": "82", "query_size": "591", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-9633012", "term_name": "Response of EIF2AK4 (GCN2) to amino acid deficiency", "p_value": "1.53344273809068e-90", "adjusted_p_value": "1.53344273809068e-90", "intersection_size": "85", "query_size": "591", "term_size": "102", "effect_direction": "up_in_group2", "genes": "query_1"}], "fgsea_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_INTERFERON_ALPHA_RESPONSE", "term_name": "HALLMARK_INTERFERON_ALPHA_RESPONSE", "p_value": "1.71315716723192e-07", "adjusted_p_value": "3.76894576791023e-06", "enrichment_score": "0.670152127667964", "normalized_enrichment_score": "2.37317226136372", "pathway_size": "35", "effect_direction": "up_in_group1", "leading_edge": "IFITM1,IFITM3,PSME2,PSME1,PSMB9,CD47,C1S,PARP14,IFI30,PSMB8,LPAR6,IFI27,IRF9,PSMA3,NMI,PLSCR1,UBE2L6,NCOA7,LGALS3BP,HLA-C,TAP1,TXNIP"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_OXIDATIVE_PHOSPHORYLATION", "term_name": "HALLMARK_OXIDATIVE_PHOSPHORYLATION", "p_value": "1.04375194922762e-07", "adjusted_p_value": "3.76894576791023e-06", "enrichment_score": "0.437473111336612", "normalized_enrichment_score": "2.07577454014824", "pathway_size": "152", "effect_direction": "up_in_group1", "leading_edge": "NDUFA3,NDUFB1,NDUFA1,UQCRQ,TIMM8B,UQCR11,COX7C,NDUFC1,NDUFB4,COX6A1,COX6B1,COX6C,NDUFB3,NDUFS6,UQCRB,NDUFB7,COX5B,NDUFA7,NDUFB8,NDUFC2,COX17,NDUFB2,CYB5R3,NDUFB6,NDUFA2,COX8A,MDH1,COX7A2,NDUFV2,MRPL34,MGST3,HSD17B10,NDUFA5,SLC25A5,NDUFA4,UQCR10,LDHA,NDUFAB1,UQCRC1,IDH2,ATP6V0C,ATP6V1F,COX4I1,TIMM13,NDUFS8,TIMM10,NDUFS7,ECHS1,AFG3L2,TOMM22,NDUFS3,COX5A,ETFB,VDAC1,SDHC,CYC1,UQCRH,VDAC3,POLR2F,LDHB,SURF1,SDHD,GPI,DECR1,MRPL15,NDUFV1,NDUFA8,CYCS,ISCU,COX7B,ECH1,NDUFB5,SDHB,NDUFS4,MRPS12,IDH3B,PDHB,NDUFA6,GPX4,ECI1,PRDX3,NDUFA9,MRPS22,COX7A2L,IDH3G"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_TNFA_SIGNALING_VIA_NFKB", "term_name": "HALLMARK_TNFA_SIGNALING_VIA_NFKB", "p_value": "2.75388187733117e-07", "adjusted_p_value": "4.03902675341905e-06", "enrichment_score": "-0.625177958314356", "normalized_enrichment_score": "-2.06919379521437", "pathway_size": "110", "effect_direction": "up_in_group2", "leading_edge": "CCL20,GADD45A,GADD45B,IER3,MAFF,PPP1R15A,AREG,MAP2K3,PHLDA2,CDKN1A,ATF3,NFKBIA,SQSTM1,EGR1,HBEGF,IER5,CD83,IRS2,SERPINB2,MXD1,EIF1,ZFP36,TNFAIP3,CCNL1,IER2,ID2,PER1,PHLDA1,DUSP5,FOSL1,PNRC1,NAMPT,RCAN1,EFNA1,SDC4,PLK2,JUN,JUNB,FOSL2,TIPARP,LITAF,RHOB,MAP3K8,CEBPB,SGK1,MCL1,ZC3H12A,NFAT5,EGR3,KLF10,KLF4,REL,GEM,NFKB1,BTG1,TSC22D1,SOD2,KDM6B,EHD1,TRIB1,SERPINB8"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_INTERFERON_GAMMA_RESPONSE", "term_name": "HALLMARK_INTERFERON_GAMMA_RESPONSE", "p_value": "0.000630430688148479", "adjusted_p_value": "0.00693473756963327", "enrichment_score": "0.451133883149527", "normalized_enrichment_score": "1.84513903212215", "pathway_size": "67", "effect_direction": "up_in_group1", "leading_edge": "CCL2,IFITM3,C1R,TNFSF10,PSME2,PSMB10,PSME1,RNF213,PSMB9,C1S,PARP14,MVP,IFI30,PSMB8,STAT1,TAPBP,IFI27,IRF9,PSMA3,NMI,PLSCR1,VAMP8,UBE2L6,PSMA2,LGALS3BP,TAP1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_E2F_TARGETS", "term_name": "HALLMARK_E2F_TARGETS", "p_value": "0.00130934528342056", "adjusted_p_value": "0.0115222384941009", "enrichment_score": "0.395005903399947", "normalized_enrichment_score": "1.69666094579433", "pathway_size": "85", "effect_direction": "up_in_group1", "leading_edge": "PA2G4,RANBP1,NME1,NAA38,PCNA,DUT,CKS1B,HMGB2,HNRNPD,XRCC6,RPA3,SMC1A,STMN1,DNMT1,RFC1,CBX5,TUBB,ANP32E,PRKDC,RBBP7,MCM3,KIF22,DEK,EXOSC8,TMPO,PSIP1,AK2,NASP,PAICS,RAN,HMGB3,SMC3,NOP56,POLE4,SSRP1,CSE1L,SMC6,PTTG1,PNN,MCM4,BARD1,SMC4,STAG1,PRDX4,ILF3,RPA1,RAD50,MYC,DCTPP1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_MYC_TARGETS_V2", "term_name": "HALLMARK_MYC_TARGETS_V2", "p_value": "0.00364694160589984", "adjusted_p_value": "0.0267442384432655", "enrichment_score": "0.57086604330466", "normalized_enrichment_score": "1.81419616950742", "pathway_size": "24", "effect_direction": "up_in_group1", "leading_edge": "PA2G4,CBX3,MAP3K6,WDR43,DDX18,GNL3,HSPE1,NOP56,MPHOSPH10,MCM4,EXOSC5,IMP4,MRTO4,MYC,DCTPP1,NPM1,SRM,NOP16,CDK4,HSPD1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_DNA_REPAIR", "term_name": "HALLMARK_DNA_REPAIR", "p_value": "0.0050722424049684", "adjusted_p_value": "0.0318826665455156", "enrichment_score": "0.372688734243153", "normalized_enrichment_score": "1.60080245607784", "pathway_size": "85", "effect_direction": "up_in_group1", "leading_edge": "POLR2I,NME1,CETN2,PCNA,DUT,COX17,AK1,RPA3,GTF2F1,REV3L,DAD1,APRT,RBX1,POLR2J,ZWINT,XPC,NME3,EDF1,NELFE,VPS28,GTF2H5,SMAD5,POLR2F,SURF1,POLR2G,DGUOK,MRPL40,POLE4,SSRP1,POLR2K,BCAP31,MPG,POLR2H,UPF3B,RALA,SF3A3,TMED2,GPX4,NT5C,RNMT,IMPDH2,DDB1,NCBP2,HPRT1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "keratinocytes", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_KRAS_SIGNALING_UP", "term_name": "HALLMARK_KRAS_SIGNALING_UP", "p_value": "0.0109195930969954", "adjusted_p_value": "0.0600577620334747", "enrichment_score": "-0.580024687828883", "normalized_enrichment_score": "-1.63679991496307", "pathway_size": "40", "effect_direction": "up_in_group2", "leading_edge": "SLPI,CCL20,PPP1R15A,HBEGF,PRELID3B,PRDM1,ALDH1A3,TNFAIP3,ID2,EREG,GADD45G,TOR1AIP2"}]}, {"cell_type": "tcell", "marker_count": "1823", "group1_cells": "2288", "group2_cells": "3115", "volcano": "assets/figures/deg_findMarkers/findmarkers_volcano_tcell.png", "heatmap": "assets/figures/deg_findMarkers/findmarkers_heatmap_tcell.png", "has_volcano": true, "has_heatmap": true, "gprof_up": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_gprofiler_tcell_up_in_group1_dotplot.png", "gprof_down": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_gprofiler_tcell_up_in_group2_dotplot.png", "fgsea": "assets/figures/deg_findMarkers_enrichment/deg_findmarkers_fgsea_tcell_nes_barplot.png", "has_gprof_up": true, "has_gprof_down": true, "has_fgsea": true, "up_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "IL22", "log2FC": "1.92557952106213", "p_value": "7.54606597976374e-102", "adjusted_p_value": "2.02762792876252e-97", "pct_group1": "0.156", "pct_group2": "0.006", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "LAIR2", "log2FC": "1.60446007943623", "p_value": "1.80052665579297e-105", "adjusted_p_value": "4.83801512411572e-101", "pct_group1": "0.164", "pct_group2": "0.007", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "IL13", "log2FC": "1.40430411345611", "p_value": "6.22466148621262e-85", "adjusted_p_value": "1.67256654134533e-80", "pct_group1": "0.155", "pct_group2": "0.013", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "NBAS", "log2FC": "1.25266987931606", "p_value": "1.87747718669969e-89", "adjusted_p_value": "5.04478120066208e-85", "pct_group1": "0.299", "pct_group2": "0.09", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "IL2RA", "log2FC": "1.16893720313576", "p_value": "1.45262823260968e-78", "adjusted_p_value": "3.9032120610222e-74", "pct_group1": "0.222", "pct_group2": "0.05", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "TSHZ2", "log2FC": "1.13964162898529", "p_value": "1.61089337505014e-76", "adjusted_p_value": "4.32847049875973e-72", "pct_group1": "0.23", "pct_group2": "0.057", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "CLU", "log2FC": "1.12515970638594", "p_value": "2.19214493365565e-62", "adjusted_p_value": "5.89029343673273e-58", "pct_group1": "0.296", "pct_group2": "0.125", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "RNF19A", "log2FC": "1.12052676511418", "p_value": "3.79606005435754e-62", "adjusted_p_value": "1.02000133660587e-57", "pct_group1": "0.296", "pct_group2": "0.124", "direction": "up_in_group1", "method": "Seurat::FindMarkers"}], "down_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "MALAT1", "log2FC": "-7.20970033258458", "p_value": "3.44859335485672e-142", "adjusted_p_value": "9.26637034449999e-138", "pct_group1": "0", "pct_group2": "0.244", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "RPS27", "log2FC": "-4.96605437127075", "p_value": "3.93218908596963e-141", "adjusted_p_value": "1.05657920740004e-136", "pct_group1": "0", "pct_group2": "0.242", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "RPL41", "log2FC": "-4.82104175270516", "p_value": "2.41763798789971e-141", "adjusted_p_value": "6.49619327348651e-137", "pct_group1": "0", "pct_group2": "0.243", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "RPLP1", "log2FC": "-4.34610076305143", "p_value": "6.39440145248405e-141", "adjusted_p_value": "1.71817567028246e-136", "pct_group1": "0", "pct_group2": "0.242", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "RPL13", "log2FC": "-4.27067434121601", "p_value": "3.93218908596963e-141", "adjusted_p_value": "1.05657920740004e-136", "pct_group1": "0", "pct_group2": "0.242", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "RPS12", "log2FC": "-4.24325872995051", "p_value": "3.93218895409862e-141", "adjusted_p_value": "1.0565791719663e-136", "pct_group1": "0", "pct_group2": "0.242", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "RPL10", "log2FC": "-4.22863230796548", "p_value": "6.39440188120597e-141", "adjusted_p_value": "1.71817578548004e-136", "pct_group1": "0", "pct_group2": "0.242", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "group1": "ad", "group2": "control", "gene": "RPS19", "log2FC": "-4.14506957558075", "p_value": "6.39440145248405e-141", "adjusted_p_value": "1.71817567028246e-136", "pct_group1": "0", "pct_group2": "0.242", "direction": "up_in_group2", "method": "Seurat::FindMarkers"}], "gprof_up_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0471471", "term_name": "Skin 2; lymphocytes[\u2265Low]", "p_value": "6.93051822845479e-47", "adjusted_p_value": "6.93051822845479e-47", "intersection_size": "118", "query_size": "348", "term_size": "801", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0461471", "term_name": "Skin 1; lymphocytes[\u2265Low]", "p_value": "1.13658532345325e-44", "adjusted_p_value": "1.13658532345325e-44", "intersection_size": "109", "query_size": "348", "term_size": "712", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0471441", "term_name": "Skin 2; fibrohistiocytic cells[\u2265Low]", "p_value": "3.19607671668218e-43", "adjusted_p_value": "3.19607671668218e-43", "intersection_size": "127", "query_size": "348", "term_size": "1020", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0461461", "term_name": "Skin 1; langerhans cells[\u2265Low]", "p_value": "3.56783107478585e-42", "adjusted_p_value": "3.56783107478585e-42", "intersection_size": "106", "query_size": "348", "term_size": "715", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0461441", "term_name": "Skin 1; fibrohistiocytic cells[\u2265Low]", "p_value": "2.38480054232996e-41", "adjusted_p_value": "2.38480054232996e-41", "intersection_size": "116", "query_size": "348", "term_size": "884", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0471472", "term_name": "Skin 2; lymphocytes[\u2265Medium]", "p_value": "2.38480054232996e-41", "adjusted_p_value": "2.38480054232996e-41", "intersection_size": "100", "query_size": "348", "term_size": "646", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0461391", "term_name": "Skin 1; cells in basal layer[\u2265Low]", "p_value": "7.22399723488552e-41", "adjusted_p_value": "7.22399723488552e-41", "intersection_size": "115", "query_size": "348", "term_size": "880", "effect_direction": "up_in_group1", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "HPA", "term_id": "HPA:0461411", "term_name": "Skin 1; cells in spinous layer[\u2265Low]", "p_value": "3.91466227335678e-39", "adjusted_p_value": "3.91466227335678e-39", "intersection_size": "105", "query_size": "348", "term_size": "759", "effect_direction": "up_in_group1", "genes": "query_1"}], "gprof_down_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "GO:CC", "term_id": "GO:0022626", "term_name": "cytosolic ribosome", "p_value": "2.81958340643599e-157", "adjusted_p_value": "2.81958340643599e-157", "intersection_size": "84", "query_size": "177", "term_size": "114", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-156902", "term_name": "Peptide chain elongation", "p_value": "8.28053694023834e-157", "adjusted_p_value": "8.28053694023834e-157", "intersection_size": "83", "query_size": "146", "term_size": "90", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-156842", "term_name": "Eukaryotic Translation Elongation", "p_value": "2.83036234157872e-156", "adjusted_p_value": "2.83036234157872e-156", "intersection_size": "84", "query_size": "146", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-192823", "term_name": "Viral mRNA Translation", "p_value": "4.87896851213334e-154", "adjusted_p_value": "4.87896851213334e-154", "intersection_size": "82", "query_size": "146", "term_size": "90", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-2408557", "term_name": "Selenocysteine synthesis", "p_value": "1.76220432291283e-150", "adjusted_p_value": "1.76220432291283e-150", "intersection_size": "82", "query_size": "146", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-72764", "term_name": "Eukaryotic Translation Termination", "p_value": "1.76220432291283e-150", "adjusted_p_value": "1.76220432291283e-150", "intersection_size": "82", "query_size": "146", "term_size": "94", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-975956", "term_name": "Nonsense Mediated Decay (NMD) independent of the Exon Junction Complex (EJC)", "p_value": "7.27400884612905e-149", "adjusted_p_value": "7.27400884612905e-149", "intersection_size": "82", "query_size": "146", "term_size": "96", "effect_direction": "up_in_group2", "genes": "query_1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "gprofiler2::gost", "source": "REAC", "term_id": "REAC:R-HSA-72689", "term_name": "Formation of a pool of free 40S subunits", "p_value": "2.96212432211133e-147", "adjusted_p_value": "2.96212432211133e-147", "intersection_size": "83", "query_size": "146", "term_size": "102", "effect_direction": "up_in_group2", "genes": "query_1"}], "fgsea_rows": [{"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_IL2_STAT5_SIGNALING", "term_name": "HALLMARK_IL2_STAT5_SIGNALING", "p_value": "0.000111966801335333", "adjusted_p_value": "0.00391883804673665", "enrichment_score": "0.561466675163881", "normalized_enrichment_score": "1.98126244142631", "pathway_size": "44", "effect_direction": "up_in_group1", "leading_edge": "IL13,IL2RA,TNFRSF18,TNFSF10,CAPG,TNFRSF4,BATF,PHTF2,ADAM19,GLIPR2,HOPX,GPR65,AHR,CSF2"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_E2F_TARGETS", "term_name": "HALLMARK_E2F_TARGETS", "p_value": "0.00150824069500133", "adjusted_p_value": "0.0257144266126213", "enrichment_score": "0.52392522911815", "normalized_enrichment_score": "1.82768120386402", "pathway_size": "43", "effect_direction": "up_in_group1", "leading_edge": "RANBP1,TFRC,SYNCRIP,TRA2B,PA2G4,GSPT1,SMC4,ILF3,SMC3,RFC1,RAD21,SMC1A,NOP56,RAD50,DNMT1,EED,PRDX4,ANP32E,DEK,RAN,HMGB2,HNRNPD,RBBP7,NME1,SNRPB,PTTG1,NASP,XRCC6,TUBB"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_MTORC1_SIGNALING", "term_name": "HALLMARK_MTORC1_SIGNALING", "p_value": "0.00220409370965325", "adjusted_p_value": "0.0257144266126213", "enrichment_score": "0.461032533376253", "normalized_enrichment_score": "1.73880849649921", "pathway_size": "58", "effect_direction": "up_in_group1", "leading_edge": "CD9,SLA,PGK1,TFRC,NAMPT,PRDX1,LDHA,CANX,EIF2S2,TCEA1,NMT1,CALR,ENO1,ACTR2,CTSC,ACTR3,PSMC4,PSMA4,HSPA5,CCT6A,PDAP1,GPI,ARPC5L,HSPD1,XBP1,SDF2L1,PSMC6,HPRT1,IDI1,CORO1A,UFM1,UBE2D3,PPIA,PSMA3,PSMD13,DDX39A,PPA1,GLRX"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_MITOTIC_SPINDLE", "term_name": "HALLMARK_MITOTIC_SPINDLE", "p_value": "0.00757091462179065", "adjusted_p_value": "0.0662455029406682", "enrichment_score": "0.497541210744805", "normalized_enrichment_score": "1.62156569795811", "pathway_size": "35", "effect_direction": "up_in_group1", "leading_edge": "DOCK2,RASA2,PCM1,SOS1,PAFAH1B1,RAPGEF6,SMC4,SMC3,RFC1,SMC1A,EZR,CDC42,YWHAE,FLNA,MYH9,CAPZB,ACTN4,MAPRE1,KIF5B,ARF6,TLK1"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group2", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_P53_PATHWAY", "term_name": "HALLMARK_P53_PATHWAY", "p_value": "0.011174436334802", "adjusted_p_value": "0.0782210543436139", "enrichment_score": "-0.653094357016283", "normalized_enrichment_score": "-1.58582745903863", "pathway_size": "42", "effect_direction": "up_in_group2", "leading_edge": "RPS12,RPL36,RPL18,RACK1,RPS27L,BTG1,SAT1,STOM,CD81,PERP"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_G2M_CHECKPOINT", "term_name": "HALLMARK_G2M_CHECKPOINT", "p_value": "0.0147603935475321", "adjusted_p_value": "0.0861022956939372", "enrichment_score": "0.46830145749429", "normalized_enrichment_score": "1.56490766508688", "pathway_size": "39", "effect_direction": "up_in_group1", "leading_edge": "MT2A,SYNCRIP,TRA2B,GSPT1,PAFAH1B1,SMC4,NCL,ILF3,RAD21,SMC1A,SNRPD1,SMARCC1,HNRNPU,FOXN3,HNRNPD,SFPQ,ATRX,HMGN2,KIF5B,PTTG1,EWSR1,NASP"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_KRAS_SIGNALING_UP", "term_name": "HALLMARK_KRAS_SIGNALING_UP", "p_value": "0.0203704425503279", "adjusted_p_value": "0.10185221275164", "enrichment_score": "0.494614801370661", "normalized_enrichment_score": "1.48792745353365", "pathway_size": "28", "effect_direction": "up_in_group1", "leading_edge": "ETS1,IL2RG,LY96,DOCK2,LCP1,BIRC3,CCSER2,CSF2,CTSS"}, {"analysis": "deg_findmarkers", "comparison": "AtopicDermatitis vs Control", "cell_type": "tcell", "direction": "up_in_group1", "group1": "ad", "group2": "control", "method": "fgsea::fgsea", "source": "MSigDB", "rank_metric": "signed_log2fc", "term_id": "HALLMARK_IL6_JAK_STAT3_SIGNALING", "term_name": "HALLMARK_IL6_JAK_STAT3_SIGNALING", "p_value": "0.0484173827481973", "adjusted_p_value": "0.211826049523363", "enrichment_score": "0.514168225191704", "normalized_enrichment_score": "1.43692965227435", "pathway_size": "21", "effect_direction": "up_in_group1", "leading_edge": "IL2RA,CD9,IL2RG,CSF2,PTPN1,PTPN2,GRB2,IRF9,CD44,SOCS1,IL6ST,STAT1"}]}];
+
+      function renderGeneTable(rows) {
+        if (!rows.length) {
+          return '<p class="small">No genes are shown for this direction in the current filtered output.</p>';
+        }
+        const head = '<div class="table-scroll"><table><thead><tr><th>Gene</th><th>log2FC</th><th>Adj. p</th><th>Direction</th></tr></thead><tbody>';
+        const body = rows.map((row) => `
+          <tr>
+            <td class="mono">${row.gene}</td>
+            <td>${formatDisplayValue(row.log2FC, 'log2FC')}</td>
+            <td class="mono">${formatDisplayValue(row.adjusted_p_value, 'adjusted_p_value')}</td>
+            <td>${row.direction}</td>
+          </tr>
+        `).join('');
+        return head + body + '</tbody></table></div>';
+      }
+
+      function renderEnrichmentTable(rows, kind) {
+        if (!rows.length) {
+          return '<p class="small">No enrichment rows are available for this panel.</p>';
+        }
+        if (kind === 'fgsea') {
+          const head = '<div class="table-scroll"><table><thead><tr><th>Pathway</th><th>NES</th><th>Adj. p</th><th>Direction</th></tr></thead><tbody>';
+          const body = rows.map((row) => `
+            <tr>
+              <td>${row.term_name}</td>
+              <td>${formatDisplayValue(row.normalized_enrichment_score, 'normalized_enrichment_score')}</td>
+              <td class="mono">${formatDisplayValue(row.adjusted_p_value, 'adjusted_p_value')}</td>
+              <td>${row.direction}</td>
+            </tr>
+          `).join('');
+          return head + body + '</tbody></table></div>';
+        }
+        const head = '<div class="table-scroll"><table><thead><tr><th>Term</th><th>Source</th><th>Adj. p</th><th>Overlap</th></tr></thead><tbody>';
+        const body = rows.map((row) => `
+          <tr>
+            <td>${row.term_name}</td>
+            <td class="mono">${row.source}</td>
+            <td class="mono">${formatDisplayValue(row.adjusted_p_value, 'adjusted_p_value')}</td>
+            <td>${formatDisplayValue(row.intersection_size, 'intersection_size')}</td>
+          </tr>
+        `).join('');
+        return head + body + '</tbody></table></div>';
+      }
+
+      function renderDegPanel(cellType) {
+        const panel = degPanels.find((item) => item.cell_type === cellType) || degPanels[0];
+        const volcanoBlock = panel.has_volcano ? `
+            <article class="card figure">
+              <img src="${panel.volcano}" alt="Volcano plot for ${panel.cell_type}" />
+              <div class="figure-meta">
+                <h2>Volcano plot</h2>
+                <p>Real figure generated by the current pipeline run.</p>
+              </div>
+            </article>
+        ` : `
+            <article class="card">
+              <h2>Volcano plot</h2>
+              <p class="small">No DEG volcano figure is available for this cell type in this run.</p>
+            </article>
+        `;
+        const heatmapBlock = panel.has_heatmap ? `
+            <article class="card figure">
+              <img src="${panel.heatmap}" alt="Heatmap for ${panel.cell_type}" />
+              <div class="figure-meta">
+                <h2>Heatmap summary</h2>
+                <p>Real figure generated by the current pipeline run.</p>
+              </div>
+            </article>
+        ` : `
+            <article class="card">
+              <h2>Heatmap summary</h2>
+              <p class="small">No DEG heatmap is available for this cell type in this run.</p>
+            </article>
+        `;
+        const gprofUpBlock = panel.has_gprof_up ? `
+            <article class="card figure">
+              <img src="${panel.gprof_up}" alt="g:Profiler enrichment for ${panel.cell_type} up in group 1" />
+              <div class="figure-meta">
+                <h2>g:Profiler: up in group 1</h2>
+                <p>Top over-representation terms for filtered marker genes.</p>
+              </div>
+            </article>
+        ` : `
+            <article class="card">
+              <h2>g:Profiler: up in group 1</h2>
+              <p class="small">No g:Profiler dotplot is available for this direction in this run.</p>
+            </article>
+        `;
+        const gprofDownBlock = panel.has_gprof_down ? `
+            <article class="card figure">
+              <img src="${panel.gprof_down}" alt="g:Profiler enrichment for ${panel.cell_type} up in group 2" />
+              <div class="figure-meta">
+                <h2>g:Profiler: up in group 2</h2>
+                <p>Top over-representation terms for filtered marker genes.</p>
+              </div>
+            </article>
+        ` : `
+            <article class="card">
+              <h2>g:Profiler: up in group 2</h2>
+              <p class="small">No g:Profiler dotplot is available for this direction in this run.</p>
+            </article>
+        `;
+        const fgseaBlock = panel.has_fgsea ? `
+            <article class="card figure">
+              <img src="${panel.fgsea}" alt="FGSEA plot for ${panel.cell_type}" />
+              <div class="figure-meta">
+                <h2>FGSEA summary</h2>
+                <p>Top positively and negatively enriched pathways from the ranked DEG table.</p>
+              </div>
+            </article>
+        ` : `
+            <article class="card">
+              <h2>FGSEA summary</h2>
+              <p class="small">No FGSEA figure is available for this cell type in this run.</p>
+            </article>
+        `;
+        document.getElementById('deg-panel').innerHTML = `
+          <div class="grid cols-3">
+            <article class="card">
+              <span class="metric-label">Marker genes</span>
+              <span class="metric-value">${Number(panel.marker_count).toLocaleString()}</span>
+              <span class="metric-note">Filtered table entries for ${panel.cell_type}</span>
+            </article>
+            <article class="card">
+              <span class="metric-label">Group 1 cells</span>
+              <span class="metric-value">${Number(panel.group1_cells).toLocaleString()}</span>
+              <span class="metric-note">Configured comparison arm</span>
+            </article>
+            <article class="card">
+              <span class="metric-label">Group 2 cells</span>
+              <span class="metric-value">${Number(panel.group2_cells).toLocaleString()}</span>
+              <span class="metric-note">Configured comparison arm</span>
+            </article>
+          </div>
+          <div class="grid cols-2">
+            ${volcanoBlock}
+            ${heatmapBlock}
+          </div>
+          <div class="grid cols-2">
+            <article class="card">
+              <h2>Top genes up in group 1</h2>
+              ${renderGeneTable(panel.up_rows)}
+            </article>
+            <article class="card">
+              <h2>Top genes up in group 2</h2>
+              ${renderGeneTable(panel.down_rows)}
+            </article>
+          </div>
+          <div class="grid cols-2">
+            ${gprofUpBlock}
+            ${gprofDownBlock}
+          </div>
+          <div class="grid cols-2">
+            <article class="card">
+              <h2>Top g:Profiler terms: group 1</h2>
+              ${renderEnrichmentTable(panel.gprof_up_rows, 'gprofiler')}
+            </article>
+            <article class="card">
+              <h2>Top g:Profiler terms: group 2</h2>
+              ${renderEnrichmentTable(panel.gprof_down_rows, 'gprofiler')}
+            </article>
+          </div>
+          <div class="grid cols-2">
+            ${fgseaBlock}
+            <article class="card">
+              <h2>Top FGSEA pathways</h2>
+              ${renderEnrichmentTable(panel.fgsea_rows, 'fgsea')}
+            </article>
+          </div>
+          <div class="card">
+            <h2>Downloads</h2>
+            <p><a href="assets/tables/deg/deg_filtered.tsv">Filtered DEG table</a> · <a href="assets/tables/deg/deg_full.tsv">Full DEG table</a> · <a href="assets/tables/enrichment/deg/deg_findmarkers_gprofiler.tsv">g:Profiler table</a> · <a href="assets/tables/enrichment/deg/deg_findmarkers_fgsea.tsv">FGSEA table</a></p>
+          </div>
+        `;
+      }
+
+      const degSelect = document.getElementById('deg-celltype');
+      degSelect.addEventListener('change', (event) => renderDegPanel(event.target.value));
+      renderDegPanel(degSelect.value);
+    </script>
+    
+  </div>
+</body>
+</html>

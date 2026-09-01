@@ -151,6 +151,16 @@ normalize_config_paths <- function(config) {
     }
   }
 
+  if (!is.null(config$enrichment) && is.list(config$enrichment) &&
+      !is.null(config$enrichment$custom_gmt_path) &&
+      nzchar(config$enrichment$custom_gmt_path)) {
+    config$enrichment$custom_gmt_path <- normalizePath(
+      config$enrichment$custom_gmt_path,
+      winslash = "/",
+      mustWork = FALSE
+    )
+  }
+
   config
 }
 

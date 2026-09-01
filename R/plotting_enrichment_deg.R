@@ -75,9 +75,16 @@ generate_enrichment_plot_set <- function(config, output_dir, analysis_label, fig
     prefix = paste0(analysis_label, "_fgsea")
   )
 
+  fgsea_pvalue_files <- generate_fgsea_barplots_pvalue(
+    fgsea_df = fgsea_res,
+    output_dir = figure_dir,
+    prefix = paste0(analysis_label, "_fgsea")
+  )
+
   list(
     gprofiler_files = gprof_files,
-    fgsea_files = fgsea_files
+    fgsea_files = fgsea_files,
+    fgsea_pvalue_files = fgsea_pvalue_files
   )
 }
 
@@ -186,6 +193,11 @@ generate_fgsea_barplots <- function(fgsea_df, output_dir, prefix) {
       next
     }
 
+    sub <- sub[!is.na(sub$normalized_enrichment_score), , drop = FALSE]
+    if (nrow(sub) == 0) {
+      next
+    }
+
     sub_pos <- sub[sub$normalized_enrichment_score > 0, , drop = FALSE]
     sub_neg <- sub[sub$normalized_enrichment_score < 0, , drop = FALSE]
     sub_pos <- sub_pos[order(sub_pos$adjusted_p_value, -sub_pos$normalized_enrichment_score), , drop = FALSE]
@@ -200,7 +212,7 @@ generate_fgsea_barplots <- function(fgsea_df, output_dir, prefix) {
 
     out_file <- file.path(
       output_dir,
-      paste0(prefix, "_", sanitize_celltype_name(cell_type), "_nes_barplot.png")
+      paste0(prefix, "_", sanitize_celltype_name(cell_type), "_nes_direction_barplot.png")
     )
 
     plot_fgsea_barplot(
@@ -274,6 +286,106 @@ plot_fgsea_barplot <- function(df, title, output_path) {
 
   plot_height <- max(4.5, min(10, 0.35 * nrow(df) + 1.8))
   ggplot2::ggsave(output_path, plot = p, width = 7.6, height = plot_height, dpi = 300)
+}
+
+plot_fgsea_barplot_pvalue <- function(df, title, output_path) {
+  df$term_name <- trim_term_labels(df$term_name)
+  df$neg_log10_adj_p <- -log10(pmax(df$adjusted_p_value, 1e-300))
+  df$p_label <- format_p_label(df$adjusted_p_value)
+  df <- df[order(df$normalized_enrichment_score), , drop = FALSE]
+  df$term_name <- factor(df$term_name, levels = df$term_name)
+
+  label_hjust <- ifelse(df$normalized_enrichment_score >= 0, -0.1, 1.1)
+
+  p <- ggplot2::ggplot(
+    df,
+    ggplot2::aes(x = normalized_enrichment_score, y = term_name, fill = neg_log10_adj_p)
+  ) +
+    ggplot2::geom_col() +
+    ggplot2::geom_vline(xintercept = 0, color = "grey40", linewidth = 0.4) +
+    ggplot2::geom_text(
+      ggplot2::aes(label = p_label),
+      hjust = label_hjust,
+      size = 3,
+      color = "grey20"
+    ) +
+    ggplot2::scale_fill_gradient(
+      low = "#fde68a",
+      high = "#b91c1c",
+      name = "-log10\nadjusted P"
+    ) +
+    ggplot2::labs(
+      title = title,
+      x = "Normalized enrichment score",
+      y = "Pathway"
+    ) +
+    ggplot2::theme_bw(base_size = 11) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(face = "bold"),
+      panel.grid.minor = ggplot2::element_blank()
+    )
+
+  x_range <- range(df$normalized_enrichment_score, na.rm = TRUE)
+  pad <- max(0.4, diff(x_range) * 0.15)
+  p <- p + ggplot2::expand_limits(x = c(x_range[1] - pad, x_range[2] + pad))
+
+  plot_height <- max(4.5, min(10, 0.35 * nrow(df) + 1.8))
+  ggplot2::ggsave(output_path, plot = p, width = 8.2, height = plot_height, dpi = 300)
+}
+
+format_p_label <- function(p) {
+  ifelse(
+    p < 0.001,
+    formatC(p, format = "e", digits = 1),
+    formatC(p, format = "f", digits = 3)
+  )
+}
+
+generate_fgsea_barplots_pvalue <- function(fgsea_df, output_dir, prefix) {
+  if (is.null(fgsea_df) || nrow(fgsea_df) == 0) {
+    return(character(0))
+  }
+
+  cell_types <- sort(unique(as.character(fgsea_df$cell_type)))
+  written <- character(0)
+
+  for (cell_type in cell_types) {
+    sub <- fgsea_df[fgsea_df$cell_type == cell_type, , drop = FALSE]
+    if (nrow(sub) == 0) {
+      next
+    }
+
+    sub <- sub[!is.na(sub$normalized_enrichment_score), , drop = FALSE]
+    if (nrow(sub) == 0) {
+      next
+    }
+
+    sub_pos <- sub[sub$normalized_enrichment_score > 0, , drop = FALSE]
+    sub_neg <- sub[sub$normalized_enrichment_score < 0, , drop = FALSE]
+    sub_pos <- sub_pos[order(sub_pos$adjusted_p_value, -sub_pos$normalized_enrichment_score), , drop = FALSE]
+    sub_neg <- sub_neg[order(sub_neg$adjusted_p_value, sub_neg$normalized_enrichment_score), , drop = FALSE]
+    sub <- rbind(
+      head(sub_pos, get_enrichment_top_n(config = NULL)),
+      head(sub_neg, get_enrichment_top_n(config = NULL))
+    )
+    if (nrow(sub) == 0) {
+      next
+    }
+
+    out_file <- file.path(
+      output_dir,
+      paste0(prefix, "_", sanitize_celltype_name(cell_type), "_nes_barplot.png")
+    )
+
+    plot_fgsea_barplot_pvalue(
+      df = sub,
+      title = paste0("FGSEA (adjusted P colored): ", cell_type),
+      output_path = out_file
+    )
+    written <- c(written, out_file)
+  }
+
+  written
 }
 
 trim_term_labels <- function(x, max_chars = 70) {

@@ -16,11 +16,11 @@ validate_pipeline_inputs <- function(config, repo_root = getwd()) {
   check_required_fields(config$comparison, required_comparison, "comparison")
 
   if (!identical(config$input$assay, "RNA")) {
-    stop("input.assay must be 'RNA'.")
+    stop("Current MVP requires input.assay to be 'RNA'.")
   }
 
   if (!identical(config$project$species, "human")) {
-    stop("project.species must be 'human'.")
+    stop("Current MVP is human-focused and currently requires project.species to be 'human'.")
   }
 
   if (!requireNamespace("Seurat", quietly = TRUE)) {

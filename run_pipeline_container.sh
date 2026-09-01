@@ -64,7 +64,13 @@ if [ -n "${OPTIONAL_INPUT_HOST_DIR}" ]; then
   echo "[scFlowReport] extra input mount: ${OPTIONAL_INPUT_HOST_DIR} -> ${OPTIONAL_INPUT_CONTAINER_DIR}"
 fi
 
-docker run "${DOCKER_ARGS[@]}" \
+source "${SCRIPT_DIR}/scripts/docker_memtrack.sh"
+
+export CONTAINER_NAME="scflowreport_pass_$(date +%s)_$$"
+MEMLOG_DIR="${SCFLOWREPORT_MEMLOG_DIR:-${SCRIPT_DIR}/memlogs}"
+
+run_with_memtrack "r_analysis_pass" "${MEMLOG_DIR}" \
+  docker run --name "${CONTAINER_NAME}" "${DOCKER_ARGS[@]}" \
   "${R_ANALYSIS_IMAGE}" \
   bash -lc "
     set -euo pipefail

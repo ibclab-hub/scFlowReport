@@ -57,7 +57,14 @@ echo "[scFlowReport] output: ${OUTPUT_PARENT}/${OUTPUT_BASENAME}"
 echo "[scFlowReport] assay: ${ASSAY_NAME}"
 echo "[scFlowReport] image: ${PREP_IMAGE}"
 
-docker run --rm \
+source "${SCRIPT_DIR}/scripts/docker_memtrack.sh"
+
+export CONTAINER_NAME="scflowreport_prepare_$(date +%s)_$$"
+MEMLOG_DIR="${SCFLOWREPORT_MEMLOG_DIR:-${SCRIPT_DIR}/memlogs}"
+
+run_with_memtrack "prepare_seurat" "${MEMLOG_DIR}" \
+  docker run --rm \
+  --name "${CONTAINER_NAME}" \
   -v "${HOST_SCRIPTS_DIR}:${CONTAINER_SCRIPTS_DIR}:ro" \
   -v "${INPUT_PARENT}:${CONTAINER_INPUT_PARENT}:ro" \
   -v "${OUTPUT_PARENT}:${CONTAINER_OUTPUT_PARENT}" \

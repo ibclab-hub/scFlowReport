@@ -64,7 +64,14 @@ echo "[scFlowReport] image: ${PYSCENIC_IMAGE}"
 echo "[scFlowReport] container scenic root: ${CONTAINER_SCENIC_ROOT}"
 echo "[scFlowReport] container scripts dir: ${CONTAINER_SCRIPTS_DIR}"
 
-docker run --rm \
+source "${SCRIPT_DIR}/scripts/docker_memtrack.sh"
+
+export CONTAINER_NAME="scflowreport_pyscenic_$(date +%s)_$$"
+MEMLOG_DIR="${SCFLOWREPORT_MEMLOG_DIR:-${SCRIPT_DIR}/memlogs}"
+
+run_with_memtrack "pyscenic" "${MEMLOG_DIR}" \
+  docker run --rm \
+  --name "${CONTAINER_NAME}" \
   -v "${HOST_SCENIC_ROOT}:${CONTAINER_SCENIC_ROOT}" \
   -v "${HOST_SCRIPTS_DIR}:${CONTAINER_SCRIPTS_DIR}:ro" \
   -w "${CONTAINER_SCENIC_ROOT}" \

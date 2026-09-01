@@ -360,7 +360,7 @@ def relative_link(from_dir: Path, to_path: Path) -> str:
 
 def get_top_deg_rows(rows: list[dict[str, str]], cell_type: str, direction: str, limit: int = 8) -> list[dict[str, str]]:
     filtered = [row for row in rows if row.get("cell_type") == cell_type and row.get("direction") == direction]
-    filtered.sort(key=lambda row: abs(float(row.get("log2FC", "0"))), reverse=True)
+    filtered.sort(key=lambda row: abs(safe_float(row.get("log2FC"), default=0.0)), reverse=True)
     return filtered[:limit]
 
 
@@ -481,8 +481,8 @@ def get_top_liana_aggregate_rows(rows: list[dict[str, str]], limit: int = 20) ->
     ranked = list(rows)
     ranked.sort(
         key=lambda row: (
-            float(row.get("aggregate_rank", "1") or 1),
-            float(row.get("mean_rank", "999999") or 999999),
+            safe_float(row.get("aggregate_rank"), default=1.0),
+            safe_float(row.get("mean_rank"), default=999999.0),
         )
     )
     return ranked[:limit]
@@ -492,9 +492,9 @@ def get_top_liana_raw_rows(rows: list[dict[str, str]], limit: int = 20) -> list[
     ranked = list(rows)
     ranked.sort(
         key=lambda row: (
-            -float(row.get("natmi.edge_specificity", "0") or 0),
-            -float(row.get("connectome.weight_sc", "0") or 0),
-            float(row.get("cellphonedb.pvalue", "1") or 1),
+            -safe_float(row.get("natmi.edge_specificity"), default=0.0),
+            -safe_float(row.get("connectome.weight_sc"), default=0.0),
+            safe_float(row.get("cellphonedb.pvalue"), default=1.0),
         )
     )
     return ranked[:limit]
@@ -1908,7 +1908,7 @@ def render_pseudobulk(data: dict[str, object], mode: str) -> str:
         panel_counts = [row for row in count_summary if row["cell_type"] == cell_type]
         panel_design = [row for row in design_summary if row["cell_type"] == cell_type]
         ranked = [row for row in pb_rows if row["cell_type"] == cell_type]
-        ranked.sort(key=lambda row: abs(float(row.get("log2FC", "0"))), reverse=True)
+        ranked.sort(key=lambda row: abs(safe_float(row.get("log2FC"), default=0.0)), reverse=True)
         up_rows = [row for row in ranked if row.get("direction") == "up_in_group1"][:10]
         down_rows = [row for row in ranked if row.get("direction") == "up_in_group2"][:10]
         volcano = asset_link_or_none(mode, find_figure_relative_path("deg_pseudobulk", "pseudobulk_volcano", cell_type))
@@ -2167,24 +2167,24 @@ def render_scenic(data: dict[str, object], mode: str) -> str:
         for cell_type in cell_types:
             import_row = next((row for row in scenic_import_summary if row.get("cell_type") == cell_type), {})
             regulon_rows = list(regulon_by_cell.get(cell_type, []))
-            regulon_rows.sort(key=lambda row: float(row.get("mean_auc", "0") or 0), reverse=True)
+            regulon_rows.sort(key=lambda row: safe_float(row.get("mean_auc"), default=0.0), reverse=True)
             aucell_rows = list(aucell_by_cell.get(cell_type, []))
-            aucell_rows.sort(key=lambda row: (str(row.get("group", "")), -float(row.get("mean_auc", "0") or 0)))
+            aucell_rows.sort(key=lambda row: (str(row.get("group", "")), -safe_float(row.get("mean_auc"), default=0.0)))
             adjacency_rows = list(adjacency_by_cell.get(cell_type, []))
-            adjacency_rows.sort(key=lambda row: float(row.get("n_targets", "0") or 0), reverse=True)
+            adjacency_rows.sort(key=lambda row: safe_float(row.get("n_targets"), default=0.0), reverse=True)
             diff_rows = list(diff_filtered_by_cell.get(cell_type, []))
-            diff_rows.sort(key=lambda row: abs(float(row.get("delta_auc", "0") or 0)), reverse=True)
+            diff_rows.sort(key=lambda row: abs(safe_float(row.get("delta_auc"), default=0.0)), reverse=True)
             target_gene_rows = list(target_gene_sets_by_cell.get(cell_type, []))
-            target_gene_rows.sort(key=lambda row: float(row.get("n_target_genes", "0") or 0), reverse=True)
+            target_gene_rows.sort(key=lambda row: safe_float(row.get("n_target_genes"), default=0.0), reverse=True)
             enrichment_rows = list(enrichment_by_cell.get(cell_type, []))
-            enrichment_rows.sort(key=lambda row: (row.get("direction", ""), -float(row.get("n_result_terms", "0") or 0)))
+            enrichment_rows.sort(key=lambda row: (row.get("direction", ""), -safe_float(row.get("n_result_terms"), default=0.0)))
             enrichment_skip_rows = list(enrichment_skips_by_cell.get(cell_type, []))
             enrichment_skip_rows.sort(key=lambda row: (row.get("direction", ""), row.get("reason", "")))
             gprofiler_rows = list(gprofiler_by_cell.get(cell_type, []))
             gprofiler_rows.sort(
                 key=lambda row: (
-                    float(row.get("adjusted_p_value", "1") or 1),
-                    -float(row.get("intersection_size", "0") or 0),
+                    safe_float(row.get("adjusted_p_value"), default=1.0),
+                    -safe_float(row.get("intersection_size"), default=0.0),
                 )
             )
             group_labels = []

@@ -9,6 +9,8 @@ run_liana_postprocess <- function(config) {
   metadata_dir <- file.path(output_dir, "metadata")
   dir.create(enrichment_dir, recursive = TRUE, showWarnings = FALSE)
 
+  capture_gprofiler_version_info(config, output_dir, module_label = "liana")
+
   group1 <- as.character(config$comparison$group1)
   group2 <- as.character(config$comparison$group2)
 

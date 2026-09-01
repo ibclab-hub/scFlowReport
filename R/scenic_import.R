@@ -13,6 +13,8 @@ run_scenic_import <- function(seurat_obj, config) {
   scenic_table_dir <- file.path(output_dir, "tables", "scenic")
   scenic_enrichment_dir <- file.path(output_dir, "tables", "enrichment", "scenic")
   scenic_figure_dir <- file.path(output_dir, "figures", "scenic")
+
+  capture_gprofiler_version_info(config, output_dir, module_label = "scenic")
   scenic_enrichment_figure_dir <- file.path(output_dir, "figures", "scenic_enrichment")
   metadata_dir <- file.path(output_dir, "metadata")
   dir.create(scenic_table_dir, recursive = TRUE, showWarnings = FALSE)

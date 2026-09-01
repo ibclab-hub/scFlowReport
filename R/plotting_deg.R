@@ -54,13 +54,24 @@ generate_findmarkers_plots <- function(seurat_obj, config, output_dir) {
     deg_filtered = deg_filtered,
     output_dir = figure_dir,
     prefix = "findmarkers_heatmap",
+    title_prefix = "FindMarkers DEG heatmap",
+    mode = "sample"
+  )
+
+  heatmap_files_group_avg <- generate_celltype_deg_heatmap_series_group_avg(
+    seurat_obj = seurat_obj,
+    config = config,
+    deg_filtered = deg_filtered,
+    output_dir = figure_dir,
+    prefix = "findmarkers_heatmap",
     title_prefix = "FindMarkers DEG heatmap"
   )
 
   list(
     count_plot_data = count_plot_data,
     volcano_files = volcano_files,
-    heatmap_files = heatmap_files
+    heatmap_files = heatmap_files,
+    heatmap_files_group_avg = heatmap_files_group_avg
   )
 }
 
@@ -105,10 +116,20 @@ generate_pseudobulk_plots <- function(seurat_obj, config, output_dir) {
     mode = "sample"
   )
 
+  heatmap_files_group_avg <- generate_celltype_deg_heatmap_series_group_avg(
+    seurat_obj = seurat_obj,
+    config = config,
+    deg_filtered = pb_filtered,
+    output_dir = figure_dir,
+    prefix = "pseudobulk_heatmap",
+    title_prefix = "Pseudobulk DEG heatmap"
+  )
+
   list(
     count_plot_data = count_plot_data,
     volcano_files = volcano_files,
-    heatmap_files = heatmap_files
+    heatmap_files = heatmap_files,
+    heatmap_files_group_avg = heatmap_files_group_avg
   )
 }
 
@@ -266,12 +287,12 @@ generate_celltype_deg_heatmap_series <- function(seurat_obj, config, deg_filtere
 
     out_file <- file.path(
       output_dir,
-      paste0(prefix, "_", sanitize_celltype_name(cell_type), ".png")
+      paste0(prefix, "_", sanitize_celltype_name(cell_type), "_sample.png")
     )
 
     plot_deg_heatmap(
       heatmap_df = heatmap_df,
-      title = paste0(title_prefix, ": ", cell_type),
+      title = paste0(title_prefix, " (per-sample z-score): ", cell_type),
       output_path = out_file
     )
     written <- c(written, out_file)
@@ -398,6 +419,151 @@ build_deg_heatmap_data <- function(seurat_obj, config, cell_type, genes, mode = 
   df$group <- factor(df$group, levels = c(group1, group2))
   df$column_id <- factor(column_df$column_id[match(df$column_id, column_df$column_id)], levels = column_df$column_id)
   df
+}
+
+build_deg_heatmap_data_group_zscore_avg <- function(seurat_obj, config, cell_type, genes) {
+  if (!requireNamespace("Seurat", quietly = TRUE)) {
+    warning("Package 'Seurat' not available. Skipping group-average DEG heatmap.")
+    return(NULL)
+  }
+
+  meta <- seurat_obj[[]]
+  celltype_col <- config$metadata$celltype_col
+  group_col <- config$metadata$group_col
+  sample_col <- config$metadata$sample_col
+  assay_name <- config$input$assay
+  group1 <- as.character(config$comparison$group1)
+  group2 <- as.character(config$comparison$group2)
+
+  keep <- as.character(meta[[celltype_col]]) == cell_type &
+    as.character(meta[[group_col]]) %in% c(group1, group2)
+  cells_keep <- colnames(seurat_obj)[keep]
+
+  if (length(cells_keep) == 0) {
+    return(NULL)
+  }
+
+  subset_obj <- subset(seurat_obj, cells = cells_keep)
+  expr <- get_heatmap_assay_data(subset_obj, assay_name = assay_name)
+  present_genes <- intersect(genes, rownames(expr))
+  if (length(present_genes) == 0) {
+    return(NULL)
+  }
+
+  expr <- expr[present_genes, , drop = FALSE]
+  subset_meta <- subset_obj[[]]
+  group_ids <- as.character(subset_meta[[group_col]])
+  sample_ids <- as.character(subset_meta[[sample_col]])
+
+  sample_group_df <- unique(data.frame(
+    sample_id = sample_ids,
+    group = group_ids,
+    stringsAsFactors = FALSE
+  ))
+  sample_group_df <- sample_group_df[order(sample_group_df$group, sample_group_df$sample_id), , drop = FALSE]
+  ordered_samples <- sample_group_df$sample_id
+
+  if (length(ordered_samples) == 0) {
+    return(NULL)
+  }
+
+  # Step 1: per-sample mean expression (same as mode = "sample")
+  mean_columns <- lapply(ordered_samples, function(sample_id) {
+    sample_cells <- rownames(subset_meta)[sample_ids == sample_id]
+    if (length(sample_cells) == 0) {
+      return(rep(NA_real_, length(present_genes)))
+    }
+    as.numeric(Matrix::rowMeans(expr[, sample_cells, drop = FALSE]))
+  })
+
+  mean_mat <- do.call(cbind, mean_columns)
+  if (is.null(dim(mean_mat))) {
+    mean_mat <- matrix(mean_mat, ncol = 1)
+  }
+  rownames(mean_mat) <- present_genes
+  colnames(mean_mat) <- ordered_samples
+
+  # Step 2: per-gene z-score across samples (real per-sample variation preserved)
+  z_mat_sample <- t(scale(t(mean_mat)))
+  z_mat_sample[is.na(z_mat_sample)] <- 0
+
+  # Step 3: average the per-sample z-scores within each group (compressed to 2 columns,
+  # but values still reflect the underlying sample-level spread, unlike averaging raw
+  # expression before taking a z-score)
+  group1_samples <- sample_group_df$sample_id[sample_group_df$group == group1]
+  group2_samples <- sample_group_df$sample_id[sample_group_df$group == group2]
+
+  group_z <- cbind(
+    if (length(group1_samples) > 0) {
+      rowMeans(z_mat_sample[, group1_samples, drop = FALSE], na.rm = TRUE)
+    } else {
+      rep(NA_real_, length(present_genes))
+    },
+    if (length(group2_samples) > 0) {
+      rowMeans(z_mat_sample[, group2_samples, drop = FALSE], na.rm = TRUE)
+    } else {
+      rep(NA_real_, length(present_genes))
+    }
+  )
+  rownames(group_z) <- present_genes
+  colnames(group_z) <- c(group1, group2)
+  group_z[is.na(group_z)] <- 0
+
+  column_df <- data.frame(
+    column_id = c(group1, group2),
+    group = c(group1, group2),
+    stringsAsFactors = FALSE
+  )
+
+  gene_order <- rev(present_genes)
+  df <- as.data.frame(as.table(group_z), stringsAsFactors = FALSE)
+  colnames(df) <- c("gene", "column_id", "z_score")
+  df <- merge(df, column_df, by = "column_id", all.x = TRUE, sort = FALSE)
+  df$gene <- factor(df$gene, levels = gene_order)
+  df$group <- factor(df$group, levels = c(group1, group2))
+  df$column_id <- factor(column_df$column_id[match(df$column_id, column_df$column_id)], levels = column_df$column_id)
+  df
+}
+
+generate_celltype_deg_heatmap_series_group_avg <- function(seurat_obj, config, deg_filtered, output_dir, prefix, title_prefix) {
+  if (is.null(deg_filtered) || nrow(deg_filtered) == 0) {
+    return(character(0))
+  }
+
+  cell_types <- sort(unique(as.character(deg_filtered$cell_type)))
+  written <- character(0)
+
+  for (cell_type in cell_types) {
+    sub <- deg_filtered[deg_filtered$cell_type == cell_type, , drop = FALSE]
+    genes <- select_heatmap_genes(sub, top_n = get_deg_heatmap_top_n(config))
+    if (length(genes) == 0) {
+      next
+    }
+
+    heatmap_df <- build_deg_heatmap_data_group_zscore_avg(
+      seurat_obj = seurat_obj,
+      config = config,
+      cell_type = cell_type,
+      genes = genes
+    )
+    if (is.null(heatmap_df) || nrow(heatmap_df) == 0) {
+      next
+    }
+
+    out_file <- file.path(
+      output_dir,
+      paste0(prefix, "_", sanitize_celltype_name(cell_type), ".png")
+    )
+
+    plot_deg_heatmap(
+      heatmap_df = heatmap_df,
+      title = paste0(title_prefix, " (group avg of per-sample z-score): ", cell_type),
+      output_path = out_file
+    )
+    written <- c(written, out_file)
+  }
+
+  written
 }
 
 get_heatmap_assay_data <- function(seurat_obj, assay_name) {

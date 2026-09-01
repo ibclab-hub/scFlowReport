@@ -77,6 +77,13 @@ Files:
 
 As with the cell-level DEG figures, the cell-type suffix is expected to vary by run depending on eligibility and available biological replicates.
 
+### Enrichment tables (g:Profiler / FGSEA)
+
+`deg_gprofiler_combined.tsv`, `deg_fgsea_combined.tsv`, and the equivalent SCENIC/LIANA enrichment tables (`scenic_gprofiler.tsv`, `liana_gprofiler.tsv`) all share a common `p_value` / `adjusted_p_value` column pair, but the two columns don't mean the same thing in every table:
+
+- **g:Profiler (ORA) tables**: `p_value` and `adjusted_p_value` are identical. `gprofiler2::gost()` is run with `correction_method = "fdr"` and only returns one already-corrected p-value field, so there is no separate raw value to report — this is expected, not a data extraction error, and matches g:Profiler's own web results.
+- **FGSEA tables**: `p_value` (raw) and `adjusted_p_value` (Benjamini–Hochberg-corrected) genuinely differ, since the `fgsea` package computes and returns both separately.
+
 ## Supporting metadata currently generated
 
 These files are useful for interpretation and reproducibility even though they are not the main result tables or figures.

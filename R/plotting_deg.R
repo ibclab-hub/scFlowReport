@@ -408,6 +408,14 @@ build_deg_heatmap_data <- function(seurat_obj, config, cell_type, genes, mode = 
     )
   }
 
+  # NOTE: scale() standardizes each gene's row across however many sample
+  # columns are present here. When the comparison has only 2 total samples
+  # (e.g. one sample per group, as in the built-in `ifnb` example), the
+  # z-score for every gene is forced to exactly +-1/sqrt(2) (or 0 if the two
+  # values are equal) regardless of the actual magnitude of the difference --
+  # a mathematical property of standardizing 2 points, not a real signal.
+  # With >= 3 total samples this degeneracy goes away and magnitudes become
+  # informative again. See docs/input_contract.md's `ifnb` notes.
   z_mat <- t(scale(t(mean_mat)))
   z_mat[is.na(z_mat)] <- 0
 
@@ -483,7 +491,12 @@ build_deg_heatmap_data_group_zscore_avg <- function(seurat_obj, config, cell_typ
   rownames(mean_mat) <- present_genes
   colnames(mean_mat) <- ordered_samples
 
-  # Step 2: per-gene z-score across samples (real per-sample variation preserved)
+  # Step 2: per-gene z-score across samples (real per-sample variation preserved).
+  # Same caveat as build_deg_heatmap_data(): with only 2 total samples in the
+  # comparison this collapses to exactly +-1/sqrt(2) per gene regardless of
+  # actual effect size (see docs/input_contract.md's `ifnb` notes). Averaging
+  # these per-group in Step 3 does not undo the collapse when a group has
+  # only 1 sample -- the group average is then just that single z-value.
   z_mat_sample <- t(scale(t(mean_mat)))
   z_mat_sample[is.na(z_mat_sample)] <- 0
 

@@ -291,6 +291,8 @@ Pseudobulk DEG always runs via the `edgeR` quasi-likelihood framework; there is 
 
 ## `enrichment`
 
+**Note on `p_value` vs. `adjusted_p_value` in enrichment output tables:** for g:Profiler (ORA) results — in `deg_gprofiler_combined.tsv`, `scenic_gprofiler.tsv`, and `liana_gprofiler.tsv` — these two columns always hold identical values. `gprofiler2::gost()` is called with `correction_method = "fdr"` and returns a single already-corrected `p_value` field; it does not expose a separate raw p-value, so both output columns are populated from that same corrected value. This matches what g:Profiler's own web interface shows and is expected, not a bug. For FGSEA results (`*_fgsea.tsv`), `p_value` and `adjusted_p_value` are genuinely different: the `fgsea` package returns raw (`pval`) and Benjamini–Hochberg-adjusted (`padj`) p-values as separate columns.
+
 ### `enrichment.run_gprofiler`
 
 - required: no
@@ -378,7 +380,7 @@ Pseudobulk DEG always runs via the `edgeR` quasi-likelihood framework; there is 
 - default: `"genome"` (i.e. this key is intentionally **not** set in `defaults$enrichment`, so omitting it keeps the original whole-genome g:Profiler background)
 - allowed values: `"genome"`, `"detected"`
 - current use: when set to `"detected"`, restricts the g:Profiler over-representation background to genes actually detected in the corresponding cell type instead of the whole annotated genome (addresses the reviewer request re: Wijesooriya et al. 2022)
-- notes: only applied to cell-level (`FindMarkers`) DEG enrichment; the pseudobulk DEG table does not carry per-group detection fractions, so `background_mode: detected` silently falls back to the whole-genome background for pseudobulk-based enrichment
+- notes: applies identically to cell-level (`FindMarkers`) and pseudobulk (`edgeR`) DEG enrichment. Both `deg_full.tsv` and `pseudobulk_full.tsv` carry `pct_group1`/`pct_group2` columns (fraction of cells with nonzero counts per group, computed on the same per-cell count matrix each module operates on), so `background_mode: detected` uses the same detected-gene definition in both cases.
 
 ### `enrichment.background_min_pct` (opt-in)
 

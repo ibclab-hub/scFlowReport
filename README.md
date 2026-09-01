@@ -59,6 +59,22 @@ export SCFLOWREPORT_PREP_IMAGE=nayoungpark/r-analysis:v3
 export SCFLOWREPORT_PYSCENIC_IMAGE=nayoungpark/pyscenic-custom:v1
 ```
 
+## Package versions
+
+The pipeline runs across three separate execution environments (two Docker
+images, each with more than one conda environment inside, plus one external
+pySCENIC container). Full pinned package lists for each are provided for
+reproducibility:
+
+- [docs/environment_r_analysis.txt](./docs/environment_r_analysis.txt)
+  — main pipeline (`r-analysis` conda env inside `nayoungpark/r-analysis:v3`;
+  Seurat 4.4.0, liana, msigdbr, gprofiler2, fgsea, edgeR)
+- [docs/environment_r_prepare_seurat.txt](./docs/environment_r_prepare_seurat.txt)
+  — `prepare_seurat_object.R` preprocessing step (`base` conda env inside the
+  same image; Seurat 5.5.1)
+- [docs/environment_pyscenic.txt](./docs/environment_pyscenic.txt)
+  — pySCENIC container (`pip freeze`)
+
 
 ## Quick start
 
@@ -150,6 +166,7 @@ See:
 - wrapper behavior: [docs/pipeline_wrapper.md](./docs/pipeline_wrapper.md)
 - output layout: [docs/output_structure.md](./docs/output_structure.md)
 - config rules: [docs/config_reference.md](./docs/config_reference.md)
+- package versions (reproducibility): [docs/environment_r_analysis.txt](./docs/environment_r_analysis.txt), [docs/environment_r_prepare_seurat.txt](./docs/environment_r_prepare_seurat.txt), [docs/environment_pyscenic.txt](./docs/environment_pyscenic.txt)
 
 ## Contact
 

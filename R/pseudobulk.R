@@ -188,6 +188,22 @@ run_pseudobulk_for_celltype <- function(seurat_obj, config, eligibility_row) {
   sample_ids <- sample_ids[keep2]
   group_ids <- group_ids[keep2]
 
+  # Per-gene, per-group cell detection fractions, computed on the same
+  # per-cell count matrix used to build the pseudobulk sums (i.e. before
+  # aggregation and before edgeR::filterByExpr subsets the gene set).
+  # This mirrors Seurat::FindMarkers' pct.1/pct.2 (fraction of cells with
+  # nonzero counts) so that enrichment.background_mode = "detected" can use
+  # the same definition for pseudobulk DEG enrichment as for cell-level DEG
+  # enrichment (see docs/config_reference.md).
+  detection_fraction <- function(mat, cells) {
+    if (length(cells) == 0 || sum(cells) == 0) {
+      return(stats::setNames(rep(0, nrow(mat)), rownames(mat)))
+    }
+    Matrix::rowMeans(mat[, cells, drop = FALSE] > 0)
+  }
+  pct_group1_by_gene <- detection_fraction(counts, group_ids == group1)
+  pct_group2_by_gene <- detection_fraction(counts, group_ids == group2)
+
   pseudobulk_counts <- rowsum(t(as.matrix(counts)), group = sample_ids, reorder = FALSE)
   pseudobulk_counts <- t(pseudobulk_counts)
 
@@ -224,7 +240,9 @@ run_pseudobulk_for_celltype <- function(seurat_obj, config, eligibility_row) {
     comparison_name = config$comparison$name,
     cell_type = cell_type,
     group1 = group1,
-    group2 = group2
+    group2 = group2,
+    pct_group1_by_gene = pct_group1_by_gene,
+    pct_group2_by_gene = pct_group2_by_gene
   )
 
   list(
@@ -248,7 +266,11 @@ run_pseudobulk_for_celltype <- function(seurat_obj, config, eligibility_row) {
   )
 }
 
-standardize_pseudobulk_columns <- function(results, comparison_name, cell_type, group1, group2) {
+standardize_pseudobulk_columns <- function(results, comparison_name, cell_type, group1, group2,
+                                            pct_group1_by_gene = NULL, pct_group2_by_gene = NULL) {
+  pct_group1 <- lookup_pct_by_gene(pct_group1_by_gene, results$gene)
+  pct_group2 <- lookup_pct_by_gene(pct_group2_by_gene, results$gene)
+
   data.frame(
     analysis = "deg_pseudobulk",
     comparison = comparison_name,
@@ -259,10 +281,22 @@ standardize_pseudobulk_columns <- function(results, comparison_name, cell_type, 
     log2FC = results$logFC,
     p_value = results$PValue,
     adjusted_p_value = results$FDR,
+    pct_group1 = pct_group1,
+    pct_group2 = pct_group2,
     direction = ifelse(results$logFC >= 0, "up_in_group1", "up_in_group2"),
     method = "edgeR::glmQLFTest",
     stringsAsFactors = FALSE
   )
+}
+
+# Looks up per-gene detection fractions by name, returning NA (not an error)
+# for any gene missing from the lookup vector so this stays robust even if
+# it's ever called without pct_group1_by_gene/pct_group2_by_gene supplied.
+lookup_pct_by_gene <- function(pct_by_gene, genes) {
+  if (is.null(pct_by_gene)) {
+    return(rep(NA_real_, length(genes)))
+  }
+  as.numeric(pct_by_gene[genes])
 }
 
 filter_pseudobulk_table <- function(pb_table, config) {

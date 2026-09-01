@@ -75,6 +75,7 @@ Note:
 - this is mainly a pipeline smoke-test path
 - `pbmc_small` is intentionally tiny, so pseudobulk and other sample-hungry modules may skip
 - `ifnb` gives broader coverage, but pseudobulk is still expected to skip because it has only one sample identity per group
+- because `ifnb` has only one sample per group, its `findmarkers_heatmap_<celltype>_sample.png` (per-sample z-score) and `findmarkers_heatmap_<celltype>.png` (group-average-of-per-sample z-score) figures are still generated (unlike pseudobulk), but every gene's z-score collapses to the same magnitude (exactly ±1/√2, or 0 if the two sample means are equal) — a mathematical property of standardizing across only 2 values, not a reflection of actual effect size. On this example, read these two heatmaps for direction (up/down) only, not for relative magnitude across genes; the magnitude comparison becomes meaningful once a comparison has more than one sample per group.
 
 ## Required object properties
 

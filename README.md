@@ -65,7 +65,7 @@ export SCFLOWREPORT_PYSCENIC_IMAGE=nayoungpark/pyscenic-custom:v1
 ### 0. Clone the repository
 
 ```bash
-git clone https://github.com/nayoung9/scFlowReport.git
+git clone https://github.com/ibclab-hub/scFlowReport.git
 cd scFlowReport
 ```
 
@@ -74,7 +74,7 @@ cd scFlowReport
 Use:
 
 - [config.example.yaml](./config.example.yaml)
-- [example/ifnb_config.yaml](./example/ifnb_config.yaml)
+- [example/Ifnb/ifnb_config.yaml](./example/Ifnb/ifnb_config.yaml)
 
 ### 2. Run the pipeline
 
@@ -106,11 +106,26 @@ The report includes result visualizations, raw output tables, and download links
 
 ## Built-in examples
 
-- `example_ifnb`
-  - preferred built-in example for broad smoke tests
+Two complementary examples are provided (see [example/README.md](./example/README.md) for full detail):
+
+- `example_ifnb` ([example/Ifnb/ifnb_config.yaml](./example/Ifnb/ifnb_config.yaml))
+  - runnable end-to-end using the built-in `example_ifnb` dataset, no external `.rds` file needed
   - good for DEG, enrichment, LIANA, SCENIC export/import, and report checks
   - pseudobulk is expected to skip because only one sample identity exists per group
-  - [view example report](https://nayoung9.github.io/scFlowReport/example/report_bundle/)
+- Skin dataset ([example/Skin/](./example/Skin/))
+  - a complete pre-generated report bundle from a multi-sample skin scRNA-seq dataset, committed to the repository
+  - demonstrates the structure, content, and interpretability of a full run without requiring users to execute the workflow locally
+  - [view example report](https://ibclab-hub.github.io/scFlowReport/example/Skin/)
+
+## Optional enrichment extensions (opt-in)
+
+A few `enrichment` config options are available but intentionally **not** part of the built-in defaults, so any existing config file continues to behave exactly as before if you don't add them:
+
+- `background_mode` / `background_min_pct` — restrict the g:Profiler over-representation background to genes actually detected in the corresponding cell type, instead of the whole genome (cell-level DEG enrichment only)
+- `fgsea_rank_metric` — choose the gene-ranking metric used for FGSEA (`signed_log2fc` by default, or `signed_neg_log10_padj` / `pi_value`)
+- `custom_gmt_path` — run FGSEA against a user-supplied GMT file instead of the built-in MSigDB collections
+
+See [docs/config_reference.md](./docs/config_reference.md) for the full parameter descriptions and defaults, and `config.example.yaml` for a commented-out usage example.
 
 ## Output layout
 

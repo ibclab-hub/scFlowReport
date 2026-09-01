@@ -31,7 +31,8 @@ Common optional top-level sections:
 - `enrichment`
 - `liana`
 - `scenic`
-- `report`
+
+(A `report:` section is not currently read by the pipeline — see the `report` section below.)
 
 ## `project`
 
@@ -60,7 +61,8 @@ Common optional top-level sections:
 - required: no
 - type: integer
 - default: `1234`
-- current use: stored in resolved config; not every module depends on it directly
+- current use: stored in `metadata/config.resolved.yaml` for run provenance only
+- notes: not currently wired into any RNG in the R pipeline. The pySCENIC/AUCell step uses its own fixed internal seed regardless of this value. Treat this field as a placeholder for future reproducibility work rather than an active control.
 
 ## `input`
 
@@ -219,12 +221,7 @@ Common optional top-level sections:
 
 ## `deg`
 
-### `deg.method`
-
-- required: no
-- type: string
-- default behavior: `findmarkers`
-- current implemented value: `findmarkers`
+Cell-level DEG always runs via `Seurat::FindMarkers`; there is currently only one implemented method, so no `deg.method` switch exists in the config.
 
 ### `deg.min_pct`
 
@@ -255,11 +252,7 @@ Common optional top-level sections:
 
 ## `pseudobulk`
 
-### `pseudobulk.method`
-
-- required: no
-- type: string
-- current implemented value: `edgeR`
+Pseudobulk DEG always runs via the `edgeR` quasi-likelihood framework; there is currently only one implemented method, so no `pseudobulk.method` switch exists in the config.
 
 ### `pseudobulk.min_cells_per_sample_celltype`
 
@@ -371,13 +364,45 @@ Common optional top-level sections:
 - type: numeric
 - default: `1e-10`
 
-## `liana`
+### `enrichment.plot_top_n`
 
-### `liana.mode`
+- required: no
+- type: integer
+- default: `10`
+- current use: number of top terms shown per direction in g:Profiler/FGSEA summary plots
+
+### `enrichment.background_mode` (opt-in)
 
 - required: no
 - type: string
-- current expected value: `run_per_group`
+- default: `"genome"` (i.e. this key is intentionally **not** set in `defaults$enrichment`, so omitting it keeps the original whole-genome g:Profiler background)
+- allowed values: `"genome"`, `"detected"`
+- current use: when set to `"detected"`, restricts the g:Profiler over-representation background to genes actually detected in the corresponding cell type instead of the whole annotated genome (addresses the reviewer request re: Wijesooriya et al. 2022)
+- notes: only applied to cell-level (`FindMarkers`) DEG enrichment; the pseudobulk DEG table does not carry per-group detection fractions, so `background_mode: detected` silently falls back to the whole-genome background for pseudobulk-based enrichment
+
+### `enrichment.background_min_pct` (opt-in)
+
+- required: no
+- type: numeric
+- default: `0.05` (only takes effect when `background_mode: detected` is set; otherwise unused)
+- current use: minimum per-group detection fraction for a gene to be included in the detected-gene background
+
+### `enrichment.fgsea_rank_metric` (opt-in)
+
+- required: no
+- type: string
+- default: `"signed_log2fc"` (this key is intentionally not set in `defaults$enrichment`, so omitting it reproduces the original ranking behavior)
+- allowed values: `"signed_log2fc"`, `"signed_neg_log10_padj"`, `"pi_value"` (`pi_value` is the config/code name for what the manuscript describes as the composite metric combining log2 fold change and −log10(adjusted P value))
+- current use: gene-ranking metric used to build the FGSEA input vector
+
+### `enrichment.custom_gmt_path` (opt-in)
+
+- required: no
+- type: path
+- default: unset (NULL); when unset, FGSEA uses `fgsea_collection`/`fgsea_subcollection` from MSigDB as before
+- current use: path to a user-supplied GMT file; when set, FGSEA runs against these custom pathways instead of MSigDB, and `fgsea_collection`/`fgsea_subcollection` are ignored
+
+## `liana`
 
 ### `liana.min_cells`
 
@@ -392,26 +417,11 @@ Common optional top-level sections:
 - type: boolean
 - default behavior: `true` in example/reference configs
 
-### historical `liana.method` and `liana.resource`
-
-- required: no
-- current status: not required
-- current status in code: not used by the active LIANA wrapper path
-- recommendation: omit them from new configs unless future wrapper behavior explicitly brings them back
+Historical `liana.mode`, `liana.method`, and `liana.resource` fields have been removed from `config.example.yaml`, `example/Ifnb/ifnb_config.yaml`, and the built-in config defaults, since none of them are read by the active LIANA wrapper path (LIANA always runs the single implemented per-group mode). If you have older config files carrying these keys, they can simply be deleted — they were always ignored.
 
 ## `scenic`
 
-### `scenic.mode`
-
-- required: no
-- type: string
-- current expected value: `export_then_external_run`
-
-### `scenic.run_per_celltype`
-
-- required: no
-- type: boolean
-- current expected value: `true`
+Scenic export/import currently only implements the single `export_then_external_run`, per-cell-type flow, so no `scenic.mode` or `scenic.run_per_celltype` switches exist in the config.
 
 ### `scenic.selected_celltypes`
 
@@ -476,23 +486,7 @@ Common optional top-level sections:
 
 ## `report`
 
-### `report.title`
-
-- required: no
-- type: string
-- current use: report page title
-
-### `report.embed_summary_data`
-
-- required: no
-- type: boolean
-- current use: report builder behavior
-
-### `report.link_full_tables`
-
-- required: no
-- type: boolean
-- current use: report builder behavior
+There is currently no `report` section read by the pipeline. `report.title`, `report.embed_summary_data`, and `report.link_full_tables` were removed from `config.example.yaml` and `example/Ifnb/ifnb_config.yaml`: the static report/report_bundle builder (`scripts/build_demo_report.py`) does not take a config file at all and never read these fields. If per-run report titling or table-linking options are added later, document them here at that time.
 
 ## Recommended starting point
 

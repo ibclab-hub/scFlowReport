@@ -65,8 +65,6 @@ load_config <- function(config_path) {
       enrichment_importance_quantile = 0.9
     ),
     liana = list(
-      method = "natmi",
-      resource = "Consensus",
       min_cells = 10
     ),
     eligibility = list(

@@ -32,14 +32,12 @@ analysis:
   run_report: true
 
 deg:
-  method: findmarkers
   min_pct: 0.1
   log2fc_threshold: 0.25
   adjusted_p_threshold: 0.05
   heatmap_top_n: 10
 
 pseudobulk:
-  method: edgeR
   min_cells_per_sample_celltype: 10
   min_samples_per_group: 3
   adjusted_p_threshold: 0.05
@@ -62,13 +60,10 @@ enrichment:
   fgsea_eps: 1.0e-10
 
 liana:
-  mode: run_per_group
   min_cells: 10
   generate_circos: true
 
 scenic:
-  mode: export_then_external_run
-  run_per_celltype: true
   selected_celltypes: []
   min_pct_cells_expressed: 0.01
   diff_auc_threshold: 0.03
@@ -78,8 +73,3 @@ scenic:
   db_dir: /path/to/SCENIC_databases
   n_workers: 4
   subsample_cells: 0
-
-report:
-  title: ifnb smoke test
-  embed_summary_data: true
-  link_full_tables: true
